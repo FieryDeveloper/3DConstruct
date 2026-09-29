@@ -1,4 +1,9 @@
-"""M6 evaluation: PDR + violation recall for every pilot output, per-model summaries, Delta_EU, plot."""
+"""M6 evaluation: PDR + violation recall for every output of a set, per-model summaries, Delta_EU, plot.
+
+  python scripts/m6_eval.py                 # pilot (procedural chairs)
+  python scripts/m6_eval.py --tag partnet   # PartNet chairs
+"""
+import argparse
 import glob
 import json
 import os
@@ -11,10 +16,15 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from src.metrics.pdr import pdr_from_paths  # noqa: E402
 
-BUILT = "data/built/pilot_chair_5leg"
+ap = argparse.ArgumentParser()
+ap.add_argument("--tag", default="pilot")
+TAG = ap.parse_known_args()[0].tag
+BUILT = f"data/built/{TAG}_chair_5leg"
+SUFFIX = "" if TAG == "pilot" else f"_{TAG}"  # pilot keeps its original file names
+LABEL = {"pilot": "pilot: procedural five-legged chairs", "partnet": "PartNet five-legged chairs"}.get(TAG, TAG)
 MODELS = ["triposr", "trellis", "hunyuan"]
 CONDS = ["V", "P", "O", "C"]
-PAT = re.compile(r"data/outputs/(\w+)_pilot/s(\d+)/(pchair_\d+)_([VPOC])\.glb$")
+PAT = re.compile(rf"data/outputs/([a-z]+)_{TAG}/s(\d+)/(\w+?)_([VPOC])\.glb$")
 
 
 def job(path):
@@ -34,7 +44,7 @@ def boot_ci(x, n=2000, seed=0):
 
 
 if __name__ == "__main__":
-    paths = sorted(p for p in glob.glob("data/outputs/*_pilot/s*/*.glb") if PAT.search(p))
+    paths = sorted(p for p in glob.glob(f"data/outputs/*_{TAG}/s*/*.glb") if PAT.search(p))
     print(f"evaluating {len(paths)} outputs", flush=True)
     with Pool(16) as pool:
         rows = []
@@ -44,7 +54,7 @@ if __name__ == "__main__":
                 print(f"  {i}/{len(paths)}", flush=True)
     errors = [r for r in rows if "error" in r]
     rows = [r for r in rows if "error" not in r]
-    json.dump(rows, open("data/outputs/m6_rows.json", "w"), indent=1)
+    json.dump(rows, open(f"data/outputs/m6_rows{SUFFIX}.json", "w"), indent=1)
 
     summary = {}
     for model in MODELS:
@@ -71,9 +81,9 @@ if __name__ == "__main__":
             mean, lo, hi = boot_ci([rv[i] - ro[i] for i in common])
             summary[model]["recall_gap_V_minus_O@0.02"] = {"mean": mean, "ci95": [lo, hi]}
     json.dump({"summary": summary, "n_errors": len(errors), "errors": errors[:20]},
-              open("data/outputs/m6_summary.json", "w"), indent=1)
+              open(f"data/outputs/m6_summary{SUFFIX}.json", "w"), indent=1)
 
-    print("\n=== M6 RESULTS (pilot: procedural 5-leg chairs) ===")
+    print(f"\n=== M6 RESULTS ({LABEL}) ===")
     print(f"{'model':9s} {'cond':4s} {'PDR mean [95% CI]':28s} {'viol recall@0.02':26s} n_obj")
     for model, s in summary.items():
         for cond in CONDS:
@@ -116,8 +126,8 @@ if __name__ == "__main__":
         if key == "pdr":
             ax.axhline(0.5, color="k", lw=0.8, ls="--")
     axes[0].legend(fontsize=8)
-    fig.suptitle("M6 pilot: procedural five-legged chairs (95% bootstrap CI over objects)", fontsize=10)
+    fig.suptitle(f"M6 {LABEL} (95% bootstrap CI over objects)", fontsize=10)
     fig.tight_layout()
     os.makedirs("docs", exist_ok=True)
-    fig.savefig("docs/m6_pdr.png", dpi=150)
-    print("wrote docs/m6_pdr.png")
+    fig.savefig(f"docs/m6_pdr{SUFFIX}.png", dpi=150)
+    print(f"wrote docs/m6_pdr{SUFFIX}.png")

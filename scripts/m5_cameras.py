@@ -15,6 +15,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--ids", default="configs/subsets/pilot_chairs_m4.txt")
 ap.add_argument("--built", default="data/built/pilot_chair_5leg")
 ap.add_argument("--renders", default="data/renders/pilot_chair_5leg")
+ap.add_argument("--fig", default="docs/m5_V_vs_O.png")
 args = ap.parse_args()
 cfg = load_cfg()
 
@@ -63,5 +64,5 @@ for i, r in enumerate(rows):
                                  f"{r['id']} {cond}: 5th-leg visible={r[cond + '_vf']:.2f} pitch={r[cond + '_pitch']}",
                                  fill="black")
 os.makedirs("docs", exist_ok=True)
-fig.save("docs/m5_V_vs_O.png")
-print("wrote docs/m5_V_vs_O.png")
+fig.save(args.fig)
+print("wrote", args.fig)

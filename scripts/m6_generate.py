@@ -1,4 +1,4 @@
-"""M6 generation: one model over all pilot renders (<oid>_<cond>.png) x seeds -> data/outputs/<model>_pilot/s<seed>/."""
+"""M6 generation: one model over all renders (<oid>_<cond>.png) x seeds -> data/outputs/<model>_<tag>/s<seed>/."""
 import argparse
 import glob
 import os
@@ -13,9 +13,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--model", required=True, choices=["triposr", "trellis", "hunyuan"])
 ap.add_argument("--renders", default="data/renders/pilot_chair_5leg/_flat")
 ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+ap.add_argument("--tag", default="pilot", help="output set name: data/outputs/<model>_<tag>/")
 args = ap.parse_args()
 images = sorted(glob.glob(os.path.join(args.renders, "*.png")))
-out_root = f"data/outputs/{args.model}_pilot"
+out_root = f"data/outputs/{args.model}_{args.tag}"
 
 if args.model == "triposr":
     import torch

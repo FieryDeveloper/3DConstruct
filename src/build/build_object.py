@@ -75,6 +75,26 @@ def count_role(root, name, under=None):
     return n
 
 
+def is_plain_four_leg_chair(anno_dir):
+    """PartNet chairs whose base is a regular_leg_base with exactly four 'leg' children and nothing else.
+
+    Excludes stretchers/bars/runners: a fifth leg at the midpoint of two legs would pass straight through
+    a bar joining them (a new self-intersection), so those chairs need a different placement rule.
+    """
+    try:
+        meta = json.load(open(os.path.join(anno_dir, "meta.json")))
+        if meta.get("model_cat") != "Chair":
+            return False
+        root = json.load(open(os.path.join(anno_dir, "result.json")))[0]
+    except (OSError, ValueError):
+        return False
+    bases = [n for n, _ in _walk(root) if n.get("name") == "regular_leg_base"]
+    if len(bases) != 1:
+        return False
+    kids = [c.get("name") for c in bases[0].get("children", [])]
+    return len(kids) == 4 and all(k == "leg" for k in kids)
+
+
 def merge(assembly):
     """Single mesh + per-part face ranges."""
     ranges, start = [], 0
