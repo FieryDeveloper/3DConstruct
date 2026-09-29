@@ -14,7 +14,7 @@ export PATH=$CS_ENVS/cs-trellis/bin:$PATH
 cd $CS_ROOT
 START=$(date +%s)
 python src/render/render.py --ids configs/subsets/gso_val50.txt --out data/renders/gso_val50_blender1024 --res 1024 | tail -3
-python src/models/run_trellis.py data/renders/gso_val50_blender1024/_flat/*.png --out data/outputs/trellis_val50_blender1024 2>&1 | grep -vi "warn\|it/s\]" | tail -2
+python baselines/trellis/run_trellis.py data/renders/gso_val50_blender1024/_flat/*.png --out data/outputs/trellis_val50_blender1024 2>&1 | grep -vi "warn\|it/s\]" | tail -2
 python scripts/m1_eval.py --model trellis_blender1024 --pred-dir data/outputs/trellis_val50_blender1024 > /dev/null
 echo "=== PAIRED COMPARISONS vs M2 (simple renders) ==="
 python scripts/compare_metrics.py data/outputs/metrics_trellis_val50.json data/outputs/metrics_trellis_blender_val50.json

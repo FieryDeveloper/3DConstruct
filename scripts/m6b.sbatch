@@ -12,7 +12,7 @@ source /playpen/guam/countershape/env/common.sh
 rsync -a /common/guam/cs_stage/overlay/ $CS_ROOT/
 cd $CS_ROOT
 START=$(date +%s)
-bash env/install_hunyuan.sh > logs/install_hunyuan2.log 2>&1 || { tail -20 logs/install_hunyuan2.log; exit 1; }
+bash baselines/hunyuan/install.sh > logs/install_hunyuan2.log 2>&1 || { tail -20 logs/install_hunyuan2.log; exit 1; }
 grep "hy3dgen OK" logs/install_hunyuan2.log
 $CS_ENVS/cs-hunyuan/bin/python scripts/m6_generate.py --model hunyuan > logs/m6_gen_hunyuan.log 2>&1 || { grep -v "it/s" logs/m6_gen_hunyuan.log | tail -30; exit 1; }
 grep -v "it/s\]" logs/m6_gen_hunyuan.log | tail -3

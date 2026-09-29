@@ -19,7 +19,7 @@ out_root = f"data/outputs/{args.model}_pilot"
 
 if args.model == "triposr":
     import torch
-    from src.models.run_triposr import TSR, preprocess
+    from baselines.triposr.run_triposr import TSR, preprocess
     model = TSR.from_pretrained("stabilityai/TripoSR", config_name="config.yaml", weight_name="model.ckpt")
     model.renderer.set_chunk_size(8192)
     model.to("cuda")
@@ -30,14 +30,14 @@ if args.model == "triposr":
         return model.extract_mesh(codes, True, resolution=256)[0]
     seeds = [0]  # feed-forward and deterministic: extra seeds would be identical
 elif args.model == "trellis":
-    from src.models.run_trellis import generate, load_pipeline
+    from baselines.trellis.run_trellis import generate, load_pipeline
     pipe = load_pipeline()
 
     def gen(img_path, seed):
         return generate(pipe, Image.open(img_path), seed=seed)[0]
     seeds = args.seeds
 else:
-    from src.models.run_hunyuan import generate, load_pipeline
+    from baselines.hunyuan.run_hunyuan import generate, load_pipeline
     pipe = load_pipeline()
 
     def gen(img_path, seed):

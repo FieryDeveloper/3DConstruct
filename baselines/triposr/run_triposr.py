@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from PIL import Image
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "third_party", "TripoSR"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "TripoSR"))
 from tsr.system import TSR  # noqa: E402
 from tsr.utils import resize_foreground  # noqa: E402
 

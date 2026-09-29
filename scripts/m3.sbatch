@@ -21,7 +21,7 @@ python -m pytest -q -s tests/test_visibility.py
 echo "=== RENDER gso_val50 via Blender harness ==="
 python src/render/render.py --ids configs/subsets/gso_val50.txt --out data/renders/gso_val50_blender | tail -52
 echo "RENDER_SECONDS=$(( $(date +%s) - START ))"
-python src/models/run_trellis.py data/renders/gso_val50_blender/_flat/*.png --out data/outputs/trellis_val50_blender 2>&1 | grep -vi "warn\|it/s\]" | tail -3
+python baselines/trellis/run_trellis.py data/renders/gso_val50_blender/_flat/*.png --out data/outputs/trellis_val50_blender 2>&1 | grep -vi "warn\|it/s\]" | tail -3
 echo "=== EVAL (TRELLIS on Blender renders) ==="
 python scripts/m1_eval.py --model trellis_blender --pred-dir data/outputs/trellis_val50_blender | sed -n '/^{/,$p'
 echo "WALL_SECONDS=$(( $(date +%s) - START ))"

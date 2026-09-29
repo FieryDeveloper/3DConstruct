@@ -1,6 +1,6 @@
 # CounterShape — Setup & Bring-Up Guide (for Claude Code)
 
-**Read this first. Then read `README.md` for the research context.**
+**Read this first. Then read `PROPOSAL.md` for the research context.**
 This document is the *engineering* spec: what to install, what to download, what to run, and in what order.
 Hardware: 4 × NVIDIA RTX A6000 (48 GB each, Ampere / sm_86). Linux, CUDA 12.x.
 
@@ -24,7 +24,7 @@ Create this structure first, with stub files and `__init__.py`s, before installi
 
 ```
 countershape/
-├── README.md                   # research context (provided separately)
+├── PROPOSAL.md                 # research context
 ├── SETUP.md                    # this file
 ├── env/
 │   ├── trellis.yml

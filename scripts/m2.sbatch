@@ -13,7 +13,7 @@ rsync -a /common/guam/cs_stage/overlay/ $CS_ROOT/
 export PATH=$CS_ENVS/cs-trellis/bin:$PATH
 cd $CS_ROOT
 START=$(date +%s)
-python src/models/run_trellis.py data/renders/gso_val50_simple/*.png --out data/outputs/trellis_val50 2>&1 | grep -vi "warn\|it/s\]"
+python baselines/trellis/run_trellis.py data/renders/gso_val50_simple/*.png --out data/outputs/trellis_val50 2>&1 | grep -vi "warn\|it/s\]"
 echo "GEN_SECONDS=$(( $(date +%s) - START ))"
 echo "=== EVAL (to_glb) ==="
 python scripts/m1_eval.py --model trellis | sed -n '/^{/,$p'

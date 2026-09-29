@@ -6,8 +6,8 @@ source /playpen/guam/countershape/env/common.sh
 ENV=$CS_ENVS/cs-trellis
 EXT=$CS_ROOT/third_party/trellis_ext
 mkdir -p $EXT
-cd $CS_ROOT/third_party
-[ -d TRELLIS ] || git clone --recurse-submodules https://github.com/microsoft/TRELLIS.git
+cd $CS_ROOT && git submodule update --init --recursive baselines/trellis/TRELLIS
+cd $CS_ROOT/baselines/trellis
 [ -x $ENV/bin/python ] || conda create -y -p $ENV python=3.10 pip
 [ -x $ENV/bin/nvcc ] || conda install -y -p $ENV -c nvidia/label/cuda-12.1.1 cuda-toolkit
 [ -x $ENV/bin/x86_64-conda-linux-gnu-g++ ] || conda install -y -p $ENV -c conda-forge gcc_linux-64=11 gxx_linux-64=11
@@ -52,5 +52,5 @@ try:
     import flash_attn; print('flash_attn', flash_attn.__version__)
 except Exception as e: print('flash_attn MISSING', e)
 "
-conda env export -p $ENV --no-builds > $CS_ROOT/env/trellis.yml
+conda env export -p $ENV --no-builds > $CS_ROOT/baselines/trellis/environment.yml
 echo INSTALL_TRELLIS_DONE

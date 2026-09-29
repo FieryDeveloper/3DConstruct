@@ -3,8 +3,8 @@
 set -ex
 source /playpen/guam/countershape/env/common.sh
 ENV=$CS_ENVS/cs-hunyuan
-cd $CS_ROOT/third_party
-[ -d Hunyuan3D-2 ] || git clone https://github.com/Tencent/Hunyuan3D-2.git
+cd $CS_ROOT && git submodule update --init baselines/hunyuan/Hunyuan3D-2
+cd $CS_ROOT/baselines/hunyuan
 [ -x $ENV/bin/python ] || conda create -y -p $ENV python=3.10 pip
 export PATH=$ENV/bin:$PATH
 PY=$ENV/bin/python
@@ -16,5 +16,5 @@ $PY -m pip install pytest scipy rtree
 # requirements.txt leaves these unpinned; hy3dgen needs >=4.48; newer releases refuse torch 2.4 and silently disables DINOv2
 $PY -m pip install "transformers==4.49.0" "diffusers==0.31.0"
 $PY -c "import torch, transformers; from transformers import Dinov2Model; from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline; print('torch', torch.__version__, 'transformers', transformers.__version__, 'hy3dgen OK')"
-conda env export -p $ENV --no-builds > $CS_ROOT/env/hunyuan.yml
+conda env export -p $ENV --no-builds > $CS_ROOT/baselines/hunyuan/environment.yml
 echo INSTALL_HUNYUAN_DONE

@@ -14,7 +14,7 @@ export PATH=$CS_ENVS/cs-triposr/bin:$PATH
 cd $CS_ROOT
 START=$(date +%s)
 python src/render/simple_render.py --ids configs/subsets/gso_val50.txt --out data/renders/gso_val50_simple
-python src/models/run_triposr.py data/renders/gso_val50_simple/*.png --out data/outputs/triposr_val50 2>&1 | grep -v Warning
+python baselines/triposr/run_triposr.py data/renders/gso_val50_simple/*.png --out data/outputs/triposr_val50 2>&1 | grep -v Warning
 echo "=== UNIT TEST ==="
 python -m pytest -q -s tests/test_align.py
 echo "=== EVAL ==="

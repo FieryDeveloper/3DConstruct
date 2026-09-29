@@ -5,7 +5,7 @@ import sys
 import torch
 from PIL import Image
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "third_party", "Hunyuan3D-2"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "Hunyuan3D-2"))
 from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline  # noqa: E402
 
 

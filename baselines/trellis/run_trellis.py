@@ -11,7 +11,7 @@ import torch  # noqa: E402
 import trimesh  # noqa: E402
 from PIL import Image  # noqa: E402
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "third_party", "TRELLIS"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "TRELLIS"))
 from trellis.pipelines import TrellisImageTo3DPipeline  # noqa: E402
 from trellis.utils import postprocessing_utils  # noqa: E402
 

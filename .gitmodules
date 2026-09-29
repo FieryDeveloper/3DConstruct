@@ -1,0 +1,9 @@
+[submodule "baselines/triposr/TripoSR"]
+	path = baselines/triposr/TripoSR
+	url = https://github.com/VAST-AI-Research/TripoSR.git
+[submodule "baselines/trellis/TRELLIS"]
+	path = baselines/trellis/TRELLIS
+	url = https://github.com/microsoft/TRELLIS.git
+[submodule "baselines/hunyuan/Hunyuan3D-2"]
+	path = baselines/hunyuan/Hunyuan3D-2
+	url = https://github.com/Tencent/Hunyuan3D-2.git

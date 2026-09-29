@@ -15,6 +15,6 @@ cd $CS_ROOT
 nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
 START=$(date +%s)
 python src/render/simple_render.py --ids configs/subsets/gso_m0_10.txt
-python src/models/run_triposr.py data/renders/m0_gso/*.png
+python baselines/triposr/run_triposr.py data/renders/m0_gso/*.png
 python scripts/m0_accept.py
 echo "WALL_SECONDS=$(( $(date +%s) - START ))"

@@ -1,8 +1,8 @@
 #!/bin/bash
 set -ex
 source /playpen/guam/countershape/env/common.sh
-cd $CS_ROOT/third_party
-[ -d TripoSR ] || git clone https://github.com/VAST-AI-Research/TripoSR.git
+cd $CS_ROOT && git submodule update --init baselines/triposr/TripoSR
+mkdir -p $CS_ROOT/third_party && cd $CS_ROOT/third_party
 ENV=$CS_ENVS/cs-triposr
 [ -x $ENV/bin/python ] || conda create -y -p $ENV python=3.10 pip
 [ -x $ENV/bin/nvcc ] || conda install -y -p $ENV -c nvidia/label/cuda-12.1.1 cuda-toolkit
@@ -22,9 +22,9 @@ $PY -m pip install setuptools wheel scikit-build scikit-build-core pybind11 'cma
 [ -d torchmcubes ] || git clone https://github.com/tatsy/torchmcubes.git
 sed -i 's/set(CMAKE_\(CXX\|CUDA\)_STANDARD 20)/set(CMAKE__STANDARD 17)/' torchmcubes/CMakeLists.txt
 FORCE_CUDA=1 $PY -m pip install --no-build-isolation ./torchmcubes
-grep -v torchmcubes TripoSR/requirements.txt > $TMPDIR/triposr_req.txt
+grep -v torchmcubes $CS_ROOT/baselines/triposr/TripoSR/requirements.txt > $TMPDIR/triposr_req.txt
 $PY -m pip install -r $TMPDIR/triposr_req.txt
 $PY -m pip install pyrender scipy pytest onnxruntime
-cd TripoSR && $PY -c "import torch, torchmcubes, trimesh, pyrender, tsr.system; print('torch', torch.__version__, 'cuda', torch.version.cuda)"
-conda env export -p $ENV --no-builds > $CS_ROOT/env/triposr.yml
+cd $CS_ROOT/baselines/triposr/TripoSR && $PY -c "import torch, torchmcubes, trimesh, pyrender, tsr.system; print('torch', torch.__version__, 'cuda', torch.version.cuda)"
+conda env export -p $ENV --no-builds > $CS_ROOT/baselines/triposr/environment.yml
 echo INSTALL_TRIPOSR_DONE
