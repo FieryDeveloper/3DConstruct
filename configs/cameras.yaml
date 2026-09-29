@@ -1,0 +1,5 @@
+# Camera search config (M5)
+n_candidates: 200
+visible_min: 0.80
+partial: [0.30, 0.60]
+occluded_max: 0.05

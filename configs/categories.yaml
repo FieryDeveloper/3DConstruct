@@ -1,0 +1,17 @@
+# PartNet categories (SETUP.md §2)
+partnet_categories:
+  - Chair
+  - Table
+  - Mug
+  - Lamp
+  - Refrigerator
+  - StorageFurniture
+  - Display
+  - Faucet
+  - Knife
+  - Scissors
+  - Bottle
+  - Clock
+  - Keyboard
+  - Dishwasher
+  - TrashCan

@@ -1,0 +1,10 @@
+data/raw/
+data/built/
+data/renders/
+data/outputs/
+third_party/
+checkpoints/
+logs/
+__pycache__/
+*.pyc
+.pytest_cache/
