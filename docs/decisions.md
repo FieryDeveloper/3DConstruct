@@ -2,8 +2,101 @@
 
 ## 2026-09-28 — Cluster hardware
 
-The a6000 partition nodes are actually **RTX 6000 Ada (sm_89, 48 GB, driver 590.48)**, not A6000 (sm_86). Extensions are built with TORCH_CUDA_ARCH_LIST="8.6;8.9". All project state lives on gpu1:/playpen/guam (node-local); jobs must use --nodelist=gpu1.
+The a6000 partition nodes are actually **RTX 6000 Ada (sm_89, 48 GB, driver 590.48)**, not A6000 (sm_86). Extensions are built with `TORCH_CUDA_ARCH_LIST="8.6;8.9"`. All project state lives on gpu1:/playpen/guam (node-local); jobs must use `--nodelist=gpu1`.
 
 ## 2026-09-28 — torchmcubes build
 
-Upstream master sets C++20/CUDA C++20, which breaks with std::lerp; we build it as C++17 with conda gcc 11 (system gcc 14 is unsupported by CUDA 12.1). See env/install_triposr.sh.
+Upstream master sets C++20 / CUDA C++20, which breaks with `std::lerp`; we build it as C++17 with conda gcc 11 (system gcc 14 is unsupported by CUDA 12.1). See `env/install_triposr.sh`.
+
+## 2026-09-29 — M1 metric definitions
+
+- **Normalization:** every mesh is centred at its bounding-box centre and scaled so the longest side is 1.
+- **Chamfer:** 50k surface samples per mesh; symmetric CD = mean nearest-neighbour L2 distance pred→GT + GT→pred (not squared).
+- **F-score** at τ = 0.01 and 0.05 of the GT bounding-box diagonal.
+- **Alignment:** the 24 proper cube rotations (6 axis choices × 4 up-rotations), minimum CD on a 10k subsample. We **also refine each of the 24 candidates with rigid ICP** (no scale) and report both.
+  - Why: single-view models output in a view-dependent frame (TripoSR's output is rotated by the input camera's yaw), so the discrete 24-pose search leaves a residual rotation. On gso_val50 (renders at yaw 45°) TripoSR's CD is 0.136 with 24-pose only vs **0.077 with 24-pose + ICP**. The ICP number is the one we treat as primary; the 24-pose-only number is kept for comparability with papers that use it.
+- **Unit test** `tests/test_align.py`: a GSO mesh under a random 24-pose rotation is recovered with CD < 0.02 (only sampling noise remains); 6/6 pass.
+
+### TripoSR on gso_val50 vs. published numbers
+
+| | CD ↓ | F@0.01 ↑ | F@0.05 ↑ |
+|---|---|---|---|
+| raw (no alignment) | 0.162 | 0.124 | 0.507 |
+| 24-pose | 0.136 | 0.140 | 0.563 |
+| 24-pose + ICP | **0.077** | **0.249** | **0.800** |
+
+The TripoSR paper reports GSO CD ≈ 0.111 and F-score@0.1 ≈ 0.651 (their Table 1, as we recall it — to be verified against the PDF), with their own normalization, CD convention and threshold. Our pipeline normalizes to a unit longest side and uses a tighter τ, so the numbers are the same order of magnitude but not directly comparable. The consistency check that matters is M2 (TRELLIS vs TripoSR under identical code) and M3 (harness renders vs simple renders).
+
+## 2026-09-29 — Render harness (M3)
+
+- `src/render/blender_script.py` is TRELLIS's `dataset_toolkits/blender_script/render.py`, verbatim except: OBJ import with identity axes (`axis_forward='Y', axis_up='Z'`, our meshes are Z-up), extra per-view metadata, depth always on, and `bpy.context.view_layer` instead of `view_layers['View Layer']` (that key does not exist in Blender 3.0.1's default scene, so TRELLIS's depth path crashes as written). Blender 3.0.1, Cycles, 128 spp, TRELLIS's three-light rig.
+- The **face-index buffer** comes from nvdiffrast with the identical camera model (`src/render/cameras.py`), not from Blender. Every render records the IoU between Blender's alpha and our rasterized silhouette to prove the two agree.
+- **Visible fraction** of a face set is area-weighted: sample points on those faces and depth-test them against the rasterized depth (robust to faces smaller than a pixel).
+
+## 2026-09-29 — Validation gates for PartNet-style parts (M4)
+
+PartNet parts are separate open meshes that touch without sharing vertices, so "manifold / single component / watertight" cannot be checked on the raw concatenated mesh. `src/build/validate.py` implements:
+
+| SETUP gate | Implementation |
+|---|---|
+| manifold | every edge of each new/changed part is shared by ≤ 2 faces |
+| single connected component | part-contact graph (parts within 1% of the diagonal) is connected whenever the canonical object's is |
+| no new self-intersections | new/changed part keeps > 1% of the diagonal clearance from every same-role part |
+| watertight after repair | voxelized counterfactual (pitch = diag/128) is one connected solid and its marching-cubes surface is watertight |
+
+## 2026-09-29 — PDR alignment (M6)
+
+`PDR = CD(M̂, M_cf) / (CD(M̂, M_cf) + CD(M̂, M_canon))`, each CD with its **own** 24-pose + ICP alignment, as the README's definition implies. M_cf and M_canon are normalized with the *same* transform (the canonical object's), so shared geometry coincides.
+
+Because M_cf and M_canon differ only in the violation region, whole-object PDR moves in a narrow band. We therefore also report **violation recall@τ**: the fraction of points sampled on M_cf's violation faces that have an output point within τ, after aligning the output to the canonical (shared) geometry. Sanity test `tests/test_pdr.py`: showing M_cf gives low PDR and recall ≈ 1; showing M_canon gives high PDR and low recall.
+
+## 2026-09-29 — Pilot base assets while PartNet is gated
+
+PartNet on Hugging Face (`ShapeNet/PartNet-archive`) returns 403 for our account until the maintainers approve access (see blockers.md). To exercise M4–M6 end to end now, `src/build/procedural_chair.py` generates **deterministic, part-segmented four-legged chairs** (random seat/leg/back dimensions; box, cylindrical or tapered legs; slab or slatted backs; optional arms) from closed primitives. They use the same part roles as the PartNet loader, so the build → validate → camera search → PDR code is identical for both sources.
+
+**All M4–M6 results on these are labelled "pilot".** They test the pipeline and give a first signal, but procedural chairs are simpler than PartNet's, so the headline M6 number must be re-run on PartNet chairs once access lands (one command: point `scripts/m4_build.py` at the PartNet loader).
+
+## 2026-09-29 — Third model for M6
+
+Hunyuan3D-2mini (`tencent/Hunyuan3D-2mini`, subfolder `hunyuan3d-dit-v2-mini`), shape generation only: a second native-3D family (VecSet) next to TRELLIS (sparse voxels), per SETUP.md §3.
+
+## 2026-09-29 — Visible fraction is relative to self-visibility (M5)
+
+The first M5 run defined the visible fraction as visible area / total area of the violation part. For any closed part that is at most ~0.5 from a single view (its far side always faces away; a leg's top meets the seat), so **no camera could ever reach V ≥ 0.80** (0/20 objects had a V view; the best views reached ~0.50).
+
+The quantity V/P/O are meant to capture is *occlusion*, so `visible_fraction` now measures: of the part's surface that the camera would see with nothing else in the scene, the fraction still visible in the full scene (1 = unoccluded, 0 = completely hidden by other geometry). The absolute fraction is still recorded (`vf_abs` in each object's `cameras.json`).
+
+## 2026-09-29 — M2 / M3 results
+
+| TRELLIS on gso_val50 (24-pose + ICP) | CD ↓ | F@0.01 ↑ | F@0.05 ↑ |
+|---|---|---|---|
+| TripoSR, simple pyrender renders (M1) | 0.0767 | 0.249 | 0.800 |
+| **TRELLIS, simple renders, `to_glb` (M2)** | **0.0337** | **0.579** | **0.964** |
+| TRELLIS, simple renders, raw mesh | 0.0356 | 0.563 | 0.959 |
+| TRELLIS, Blender harness 512 px (M3) | 0.0410 | 0.507 | 0.951 |
+| TRELLIS, Blender harness 1024 px | 0.0255 | — | — |
+
+- **M2 passes:** TRELLIS's CD is 2.3× lower than TripoSR's on identical inputs and metric code.
+- **M3, harness at 512 px vs M2:** the mean is +22%, but the paired difference is +0.0074 with 95% CI [−0.0013, +0.0178], which includes 0. The median per-object change is −1.8%, and the mean is driven by three generation failures (e.g. Nestle_Nips 0.014 → 0.175); excluding the top-3 |diff| objects, both means are 0.0319. So the harness introduces **no systematic domain gap**; the strict "mean within 5%" criterion is not met only because of those outliers.
+- **Harness at 1024 px (TRELLIS's own conditioning-render resolution):** CD 0.0255, −24% vs M2, paired 95% CI [−0.0123, −0.0044]. Rendering at the training resolution helps.
+- **M6 pilot inputs are 512 px**, the README's input spec. A 1024 px re-run of M6 is queued as a robustness check.
+- Silhouette IoU between Blender alpha and our rasterizer: 0.9996–0.9998 on all 50 objects.
+
+## 2026-09-29 — M6 first result (pilot: 20 procedural five-legged chairs)
+
+Setup: 20 chairs × {V, P, O, C = canonical four-legged chair shown at the V camera} × 3 seeds (TripoSR is deterministic, 1 seed); inputs are 512 px Blender-harness renders. 560 outputs, 0 scoring errors. 95% bootstrap CIs over objects (seeds averaged within object). Reference points from `tests/test_pdr.py`: an output identical to M_cf scores PDR ≈ 0.35, identical to M_canon ≈ 0.64.
+
+| Model | PDR V | PDR P | PDR O | PDR C | Δ_EU = PDR(O) − PDR(V) | 5th-leg recall@0.02 V / O / C |
+|---|---|---|---|---|---|---|
+| TripoSR | 0.453 | 0.461 | 0.519 | 0.525 | +0.067 [+0.048, +0.086] | 0.23 / 0.09 / 0.07 |
+| TRELLIS | 0.394 | 0.389 | 0.555 | 0.564 | +0.161 [+0.140, +0.184] | 0.40 / 0.10 / 0.08 |
+| Hunyuan3D-2mini | 0.383 | 0.373 | 0.570 | 0.577 | +0.187 [+0.168, +0.207] | 0.44 / 0.08 / 0.08 |
+
+Reading:
+- **Not a null result.** All three models condition on the visible geometry: Δ_EU > 0 with CIs well clear of 0, and under V the output moves toward M_cf (PDR < 0.5).
+- **O ≈ C for every model:** when the fifth leg is hidden, the output is statistically the same as when a normal chair is shown, which is the correct Bayesian behaviour the README anticipates.
+- **Evidence is under-used even when fully visible:** the best model reproduces the visible fifth leg in only ~40–44% of its surface (recall@0.02), and PDR under V (≈ 0.38–0.45) is well above the pure-evidence 0.35. That residual is the prior-override signal to study on PartNet.
+- Native-3D models (TRELLIS, Hunyuan) use the evidence ~2.5× more than TripoSR (Δ_EU 0.16–0.19 vs 0.07).
+- **Caveat:** procedural chairs, not PartNet. They are simpler and cleaner than real assets, so the size of these effects must be re-measured on PartNet chairs.
+
+Hunyuan env fix: `requirements.txt` leaves `transformers` unpinned; 5.x disables itself under torch 2.4 (DINOv2 then fails to load). Pinned `transformers==4.49.0` (hy3dgen needs ≥ 4.48), `diffusers==0.31.0`.
