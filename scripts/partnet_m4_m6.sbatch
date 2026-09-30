@@ -12,7 +12,10 @@ set -eo pipefail
 source /playpen/guam/countershape/env/common.sh
 cd $CS_ROOT
 # code arrives as a git bundle from the local clone (the server has no GitHub credentials)
-[ -f /common/guam/cs_stage/local.bundle ] && git pull -q --ff-only /common/guam/cs_stage/local.bundle main
+if [ -f /common/guam/cs_stage/local.bundle ]; then
+  git fetch -q /common/guam/cs_stage/local.bundle main:refs/remotes/local/main
+  git merge -q --ff-only refs/remotes/local/main
+fi
 git log --oneline | head -1
 PY=$CS_ENVS/cs-trellis/bin/python
 START=$(date +%s)

@@ -11,7 +11,10 @@
 set -eo pipefail
 source /playpen/guam/countershape/env/common.sh
 cd $CS_ROOT
-[ -f /common/guam/cs_stage/local.bundle ] && git pull -q --ff-only /common/guam/cs_stage/local.bundle main
+if [ -f /common/guam/cs_stage/local.bundle ]; then
+  git fetch -q /common/guam/cs_stage/local.bundle main:refs/remotes/local/main
+  git merge -q --ff-only refs/remotes/local/main
+fi
 git log --oneline | head -1
 START=$(date +%s)
 $CS_ENVS/cs-trellis/bin/python scripts/cultural_pilot.py --seeds 0 1 2 2>&1 | grep -v "it/s\]\|Warn\|warn"
