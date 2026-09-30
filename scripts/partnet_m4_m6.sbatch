@@ -16,7 +16,7 @@ if [ -f /common/guam/cs_stage/local.bundle ]; then
   git fetch -q /common/guam/cs_stage/local.bundle main:refs/remotes/local/main
   git merge -q --ff-only refs/remotes/local/main
 fi
-git log --oneline | head -1
+git log -1 --oneline
 PY=$CS_ENVS/cs-trellis/bin/python
 START=$(date +%s)
 

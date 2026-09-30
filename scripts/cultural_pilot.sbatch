@@ -15,7 +15,7 @@ if [ -f /common/guam/cs_stage/local.bundle ]; then
   git fetch -q /common/guam/cs_stage/local.bundle main:refs/remotes/local/main
   git merge -q --ff-only refs/remotes/local/main
 fi
-git log --oneline | head -1
+git log -1 --oneline
 START=$(date +%s)
 $CS_ENVS/cs-trellis/bin/python scripts/cultural_pilot.py --seeds 0 1 2 2>&1 | grep -v "it/s\]\|Warn\|warn"
 mkdir -p /common/guam/cs_logs/cultural_figs
