@@ -31,7 +31,8 @@ def render_mesh_to_frame(mesh, transforms):
 
 def render_object(mesh_path, views, out_dir, res=512, face_ids=True):
     os.makedirs(out_dir, exist_ok=True)
-    cmd = [BLENDER, "-b", "-P", SCRIPT, "--", "--views", json.dumps(views), "--object", os.path.abspath(mesh_path),
+    cmd = [BLENDER, "-b", "-t", os.environ.get("CS_BLENDER_THREADS", "8"), "-P", SCRIPT, "--",
+           "--views", json.dumps(views), "--object", os.path.abspath(mesh_path),
            "--output_folder", os.path.abspath(out_dir), "--resolution", str(res)]
     log_path = os.path.join(out_dir, "blender.log")
     with open(log_path, "w") as log:

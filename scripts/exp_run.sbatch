@@ -4,7 +4,7 @@
 #SBATCH --job-name=cs_exp
 #SBATCH --partition=a6000
 #SBATCH --nodelist=gpu1
-#SBATCH --gres=gpu:3
+#SBATCH --gres=gpu:2
 #SBATCH --cpus-per-task=24
 #SBATCH --mem=128G
 #SBATCH --time=08:00:00
@@ -36,14 +36,14 @@ echo "=== GENERATION ($TAG) ==="
 R=data/renders/$TAG/_flat
 rm -rf data/outputs/*_$TAG
 IFS=, read -ra GPUS <<< "$CUDA_VISIBLE_DEVICES"
-CUDA_VISIBLE_DEVICES=${GPUS[0]} $CS_ENVS/cs-triposr/bin/python scripts/m6_generate.py --model triposr --tag $TAG --renders $R > logs/gen_${TAG}_triposr.log 2>&1 &
+# TripoSR takes ~1 s/object, so it shares a GPU with TRELLIS (sequential); Hunyuan gets the other one
+(CUDA_VISIBLE_DEVICES=${GPUS[0]} $CS_ENVS/cs-triposr/bin/python scripts/m6_generate.py --model triposr --tag $TAG --renders $R > logs/gen_${TAG}_triposr.log 2>&1 &&
+ CUDA_VISIBLE_DEVICES=${GPUS[0]} $CS_ENVS/cs-trellis/bin/python scripts/m6_generate.py --model trellis --tag $TAG --renders $R > logs/gen_${TAG}_trellis.log 2>&1) &
 P1=$!
-CUDA_VISIBLE_DEVICES=${GPUS[1]} $CS_ENVS/cs-trellis/bin/python scripts/m6_generate.py --model trellis --tag $TAG --renders $R > logs/gen_${TAG}_trellis.log 2>&1 &
-P2=$!
-CUDA_VISIBLE_DEVICES=${GPUS[2]} $CS_ENVS/cs-hunyuan/bin/python scripts/m6_generate.py --model hunyuan --tag $TAG --renders $R > logs/gen_${TAG}_hunyuan.log 2>&1 &
+CUDA_VISIBLE_DEVICES=${GPUS[1]} $CS_ENVS/cs-hunyuan/bin/python scripts/m6_generate.py --model hunyuan --tag $TAG --renders $R > logs/gen_${TAG}_hunyuan.log 2>&1 &
 P3=$!
 FAIL=0
-for p in $P1 $P2 $P3; do wait $p || FAIL=1; done
+for p in $P1 $P3; do wait $p || FAIL=1; done
 for m in triposr trellis hunyuan; do echo "--- $m"; grep -v "it/s\]\|Warn\|warn" logs/gen_${TAG}_$m.log | tail -3; done
 echo "GEN_SECONDS=$(( $(date +%s) - START )) FAIL=$FAIL"
 

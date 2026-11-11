@@ -15,7 +15,10 @@ import re
 import sys
 from multiprocessing import Pool
 
-import numpy as np
+# one BLAS thread per worker: the cluster caps a user at 256 threads per node
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ[_v] = "1"
+import numpy as np  # noqa: E402
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -25,7 +28,7 @@ from src.metrics.chamfer import load_mesh  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("--tag", default="pilot")
 ap.add_argument("--built", default=None)
-ap.add_argument("--workers", type=int, default=16)
+ap.add_argument("--workers", type=int, default=12)
 ARGS = ap.parse_args()
 TAG = ARGS.tag
 BUILT = ARGS.built or f"data/built/{TAG}"
