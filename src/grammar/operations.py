@@ -80,9 +80,15 @@ def rotate_part(assembly, role, axis, angle_deg, index=0, pivot="center"):
 
 
 def scale_part(assembly, role, factor, index=0, anchor="floor_center"):
+    """anchor: 'floor_center' (grows/shrinks upward), 'top_center' (a shortened leg loses its bottom), 'center'."""
     i, _ = _pick(assembly, role, index)
     m = assembly[i].mesh.copy()
-    p = _floor_center(m) if anchor == "floor_center" else m.bounds.mean(0)
+    if anchor == "floor_center":
+        p = _floor_center(m)
+    elif anchor == "top_center":
+        p = _floor_center(m) + np.array([0, 0, np.ptp(m.bounds, axis=0)[2]])
+    else:
+        p = m.bounds.mean(0)
     T = np.eye(4)
     T[:3, :3] *= np.broadcast_to(np.asarray(factor, float), 3)
     T[:3, 3] = p - T[:3, :3] @ p

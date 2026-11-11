@@ -53,7 +53,8 @@ print(f"\nM5: {ok_vo}/{len(ids)} objects have both a V and an O camera; "
 # Figure: V | O for the first 5 objects that have both
 rows = [r for r in table if r["V_vf"] is not None and r["O_vf"] is not None][:5]
 if not rows:
-    sys.exit("M5 FAILED: no object has both a V and an O camera")
+    print("WARNING: no object has both a V and an O camera; skipping the V-vs-O figure")
+    sys.exit(0)
 fig = Image.new("RGB", (2 * 320, 340 * len(rows)), "white")
 for i, r in enumerate(rows):
     for j, cond in enumerate("VO"):

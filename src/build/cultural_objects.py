@@ -210,6 +210,31 @@ OBJECTS = {
     "dallah": (dallah, "Arabian Gulf: beak-spout coffee pot", "spout shortened / kettle shape?"),
 }
 
+# The culturally distinctive region of each cf object, used for the visible/hidden camera search:
+# either indices into the cf part list, or a face mask on the merged mesh.
+FEATURE = {
+    "zaisu": [0],                       # the floor slab (sits directly on the ground)
+    "chabudai": [1, 2, 3, 4],           # the short legs
+    "kyusu": [3],                       # side handle
+    "wok": lambda m: (m.face_normals[:, 2] < -0.2) & (m.triangles_center[:, 2] < 0.06),  # outer round bottom
+    "ashanti_stool": [1],               # crescent seat
+    "tagine": [1, 2],                   # conical lid + knob
+    "charpai": list(range(8, 33)),      # rope lattice
+    "molcajete": [1, 2, 3],             # the three feet
+    "dallah": [1, 3],                   # finial lid + beak spout
+}
+
+
+def feature_face_ids(name, cf_parts, loaded_cf):
+    """Face ids of the feature region on a cf mesh that was re-loaded from disk (face order may differ)."""
+    spec = FEATURE[name]
+    if callable(spec):
+        return np.where(spec(loaded_cf))[0]
+    feat = trimesh.util.concatenate([cf_parts[i][0] for i in spec])
+    _, dist, _ = trimesh.proximity.closest_point(feat, loaded_cf.triangles_center)
+    tol = 1e-4 * float(np.ptp(loaded_cf.bounds, axis=0).max())
+    return np.where(dist < tol)[0]
+
 
 def write_obj_multi(parts, path):
     """OBJ + MTL with one material per part colour (Blender imports these as separate materials)."""
