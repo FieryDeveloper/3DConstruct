@@ -1,4 +1,4 @@
-"""Run TRELLIS image-to-3D on RGBA renders -> .glb (via postprocessing_utils.to_glb) + raw mesh .ply."""
+"""Run TRELLIS image-to-3D on RGBA renders -> .glb (to_glb geometry; texture optional) + raw mesh .ply."""
 import argparse
 import os
 import sys
@@ -22,15 +22,32 @@ def load_pipeline(name="JeffreyXiang/TRELLIS-image-large"):
     return pipe
 
 
-def generate(pipe, image, seed=0, ss_steps=None, slat_steps=None, textured=True):
-    """Return (glb trimesh.Scene or None, raw trimesh.Trimesh)."""
+def geometry_glb(m, simplify=0.95):
+    """Geometry-only equivalent of postprocessing_utils.to_glb: identical postprocess_mesh (simplify + hole
+    filling) and the same z-up -> y-up rotation, but no xatlas parametrization / texture baking. xatlas spawns
+    one thread per CPU core, which exceeds the per-user process limit on shared nodes; the metrics never use
+    the texture."""
+    import numpy as np
+    v, f = postprocessing_utils.postprocess_mesh(
+        m.vertices.cpu().numpy(), m.faces.cpu().numpy(), simplify=simplify > 0, simplify_ratio=simplify,
+        fill_holes=True, fill_holes_max_hole_size=0.04, fill_holes_max_hole_nbe=int(250 * np.sqrt(1 - simplify)),
+        fill_holes_resolution=1024, fill_holes_num_views=1000, debug=False, verbose=False)
+    v = v @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]])
+    return trimesh.Trimesh(v, f, process=False)
+
+
+def generate(pipe, image, seed=0, ss_steps=None, slat_steps=None, textured=False):
+    """Return (postprocessed trimesh (textured glb if textured=True), raw trimesh.Trimesh)."""
     ss = {} if ss_steps is None else {"steps": ss_steps}
     sl = {} if slat_steps is None else {"steps": slat_steps}
     out = pipe.run(image, seed=seed, formats=["mesh", "gaussian"] if textured else ["mesh"],
                    sparse_structure_sampler_params=ss, slat_sampler_params=sl)
     m = out["mesh"][0]
     raw = trimesh.Trimesh(m.vertices.detach().cpu().numpy(), m.faces.detach().cpu().numpy(), process=False)
-    glb = postprocessing_utils.to_glb(out["gaussian"][0], m, simplify=0.95, texture_size=1024, verbose=False) if textured else None
+    if textured:
+        glb = postprocessing_utils.to_glb(out["gaussian"][0], m, simplify=0.95, texture_size=1024, verbose=False)
+    else:
+        glb = geometry_glb(m)
     return glb, raw
 
 
@@ -39,6 +56,7 @@ if __name__ == "__main__":
     ap.add_argument("images", nargs="+")
     ap.add_argument("--out", required=True)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--textured", action="store_true", help="bake a texture (xatlas + 100 views; slow, many threads)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     pipe = load_pipeline()
@@ -47,7 +65,7 @@ if __name__ == "__main__":
         if os.path.exists(os.path.join(args.out, f"{name}.glb")):
             continue
         t = time.time()
-        glb, raw = generate(pipe, Image.open(p), seed=args.seed)
+        glb, raw = generate(pipe, Image.open(p), seed=args.seed, textured=args.textured)
         glb.export(os.path.join(args.out, f"{name}.glb"))
         raw.export(os.path.join(args.out, f"{name}_raw.ply"))
         print(f"{name}: {time.time() - t:.1f}s faces={len(raw.faces)}", flush=True)

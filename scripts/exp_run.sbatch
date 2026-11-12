@@ -1,17 +1,19 @@
 #!/bin/bash
-# Generic experiment pipeline for one built set:  sbatch exp_run.sbatch <tag> "<build command>"
-#   build -> camera search (V/P/O + canonical control C) -> 3 models x 3 seeds on 3 GPUs -> evaluation.
+# Generic experiment pipeline for one built set:  sbatch exp_run.sbatch <tag> "<build command>" [resume]
+#   build -> camera search (V/P/O + canonical control C) -> 3 models x 3 seeds on 2 GPUs -> evaluation.
+#   "resume": keep the existing build/renders/outputs and only generate what is missing, then re-evaluate.
 #SBATCH --job-name=cs_exp
 #SBATCH --partition=a6000
 #SBATCH --nodelist=gpu1
 #SBATCH --gres=gpu:2
 #SBATCH --cpus-per-task=24
 #SBATCH --mem=128G
-#SBATCH --time=08:00:00
+#SBATCH --time=10:00:00
 #SBATCH --output=/common/guam/cs_logs/exp_%j.out
 set -eo pipefail
 TAG=$1
 BUILD=$2
+RESUME=${3:-}
 source /playpen/guam/countershape/env/common.sh
 cd $CS_ROOT
 if [ -f /common/guam/cs_stage/local.bundle ]; then
@@ -23,27 +25,46 @@ echo "TAG=$TAG BUILD=$BUILD"
 PY=$CS_ENVS/cs-trellis/bin/python
 START=$(date +%s)
 
-echo "=== BUILD ($TAG) ==="
-rm -rf data/built/$TAG data/renders/$TAG
-eval "$PY $BUILD"
-echo "BUILD_SECONDS=$(( $(date +%s) - START ))"
+nthreads() { ps -u $USER -L --no-headers | wc -l; }
+if [ -z "$RESUME" ]; then
+  echo "=== BUILD ($TAG) ==="
+  rm -rf data/built/$TAG data/renders/$TAG
+  eval "$PY $BUILD"
+  echo "BUILD_SECONDS=$(( $(date +%s) - START ))"
 
-echo "=== CAMERAS ($TAG) ==="
-$PY scripts/m5_cameras.py --ids configs/subsets/$TAG.txt --built data/built/$TAG --renders data/renders/$TAG --fig docs/m5_V_vs_O_$TAG.png
-echo "CAMERA_SECONDS=$(( $(date +%s) - START ))"
+  echo "=== CAMERAS ($TAG) ==="
+  $PY scripts/m5_cameras.py --ids configs/subsets/$TAG.txt --built data/built/$TAG --renders data/renders/$TAG --fig docs/m5_V_vs_O_$TAG.png
+  echo "CAMERA_SECONDS=$(( $(date +%s) - START ))"
+  rm -rf data/outputs/*_$TAG logs/gen_${TAG}_*.log
+else
+  echo "=== RESUME ($TAG): keeping data/built, data/renders and existing outputs ==="
+fi
+if [ ! -s configs/subsets/$TAG.txt ]; then echo "empty set; nothing to generate"; exit 0; fi
 
 echo "=== GENERATION ($TAG) ==="
 R=data/renders/$TAG/_flat
-rm -rf data/outputs/*_$TAG
+mkdir -p logs
+echo "threads in use before generation: $(nthreads) (limit 256; nproc=$(nproc))"
+# per-user process+thread cap on gpu1 is 256: log the peak so exhaustion can be diagnosed
+( PEAK=0; while true; do n=$(nthreads); [ "$n" -gt "$PEAK" ] && PEAK=$n && echo "thread peak $PEAK at $(date +%T)"; sleep 30; done ) &
+MON=$!
 IFS=, read -ra GPUS <<< "$CUDA_VISIBLE_DEVICES"
+gen() {  # gen <model> <env> <gpu>: m6_generate skips outputs that already exist, so a retry just continues
+  local m=$1 env=$2 gpu=$3 n
+  for n in 1 2 3; do
+    if CUDA_VISIBLE_DEVICES=$gpu $CS_ENVS/$env/bin/python scripts/m6_generate.py --model $m --tag $TAG --renders $R >> logs/gen_${TAG}_$m.log 2>&1; then return 0; fi
+    echo "$m: attempt $n failed (threads now $(nthreads)); retrying in 120 s"; sleep 120
+  done
+  return 1
+}
 # TripoSR takes ~1 s/object, so it shares a GPU with TRELLIS (sequential); Hunyuan gets the other one
-(CUDA_VISIBLE_DEVICES=${GPUS[0]} $CS_ENVS/cs-triposr/bin/python scripts/m6_generate.py --model triposr --tag $TAG --renders $R > logs/gen_${TAG}_triposr.log 2>&1 &&
- CUDA_VISIBLE_DEVICES=${GPUS[0]} $CS_ENVS/cs-trellis/bin/python scripts/m6_generate.py --model trellis --tag $TAG --renders $R > logs/gen_${TAG}_trellis.log 2>&1) &
+(gen triposr cs-triposr ${GPUS[0]} && gen trellis cs-trellis ${GPUS[0]}) &
 P1=$!
-CUDA_VISIBLE_DEVICES=${GPUS[1]} $CS_ENVS/cs-hunyuan/bin/python scripts/m6_generate.py --model hunyuan --tag $TAG --renders $R > logs/gen_${TAG}_hunyuan.log 2>&1 &
+gen hunyuan cs-hunyuan ${GPUS[1]} &
 P3=$!
 FAIL=0
 for p in $P1 $P3; do wait $p || FAIL=1; done
+kill $MON 2>/dev/null || true
 for m in triposr trellis hunyuan; do echo "--- $m"; grep -v "it/s\]\|Warn\|warn" logs/gen_${TAG}_$m.log | tail -3; done
 echo "GEN_SECONDS=$(( $(date +%s) - START )) FAIL=$FAIL"
 

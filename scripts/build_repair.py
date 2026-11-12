@@ -70,10 +70,18 @@ for oid in open(args.ids).read().split():
         break
     path = os.path.join(args.gso_root, oid, "meshes", "model.obj")
     mesh = load_mesh(path)
+    # GSO scans are closed surfaces, but the OBJ duplicates vertices along UV seams, so trimesh sees open edges:
+    # merge coincident vertices, drop degenerate faces and fix the winding before testing watertightness.
+    mesh = trimesh.Trimesh(mesh.vertices, mesh.faces, process=True)
+    mesh.merge_vertices(digits_vertex=6)
+    mesh.update_faces(mesh.nondegenerate_faces())
+    mesh.remove_unreferenced_vertices()
     if not mesh.is_watertight:
         trimesh.repair.fill_holes(mesh)
+    if mesh.is_watertight:
+        trimesh.repair.fix_normals(mesh)
     if not mesh.is_watertight or mesh.volume <= 0:
-        print(f"{oid}: not watertight, skipped", flush=True)
+        print(f"{oid}: not watertight after merge, skipped", flush=True)
         log.append({"id": oid, "skipped": "not watertight"})
         continue
     res = bite(mesh, seed=zlib.crc32(oid.encode()))

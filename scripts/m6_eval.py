@@ -158,6 +158,9 @@ def plot(summary, path, title, by_mag=None):
               ("prior_fill@0.02", "Prior imposed: fill of canon-only region @0.02"),
               ("diversity", "Seed diversity (mean pairwise CD)")]
     panels = [p for p in panels if any(f"{p[0]}/{c}" in s for s in summary.values() for c in CONDS)]
+    if not panels:
+        print("nothing to plot (no scored outputs)")
+        return
     fig, axes = plt.subplots(1, len(panels), figsize=(5.2 * len(panels), 4))
     axes = np.atleast_1d(axes)
     width = 0.2
