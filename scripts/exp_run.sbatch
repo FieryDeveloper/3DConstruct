@@ -44,7 +44,7 @@ if [ ! -s configs/subsets/$TAG.txt ]; then echo "empty set; nothing to generate"
 echo "=== GENERATION ($TAG) ==="
 R=data/renders/$TAG/_flat
 mkdir -p logs
-echo "threads in use before generation: $(nthreads) (limit 256; nproc=$(nproc))"
+echo "threads in use before generation: $(nthreads) (ulimit -u $(ulimit -u); nproc=$(nproc))"
 # per-user process+thread cap on gpu1 is 256: log the peak so exhaustion can be diagnosed
 ( PEAK=0; while true; do n=$(nthreads); [ "$n" -gt "$PEAK" ] && PEAK=$n && echo "thread peak $PEAK at $(date +%T)"; sleep 30; done ) &
 MON=$!

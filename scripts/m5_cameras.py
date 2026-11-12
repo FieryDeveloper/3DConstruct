@@ -62,7 +62,7 @@ for i, r in enumerate(rows):
         bg = Image.new("RGBA", im.size, (255, 255, 255, 255))
         fig.paste(Image.alpha_composite(bg, im).convert("RGB"), (j * 320, 340 * i + 20))
         ImageDraw.Draw(fig).text((j * 320 + 4, 340 * i + 4),
-                                 f"{r['id']} {cond}: 5th-leg visible={r[cond + '_vf']:.2f} pitch={r[cond + '_pitch']}",
+                                 f"{r['id']} {cond}: violation visible={r[cond + '_vf']:.2f} pitch={r[cond + '_pitch']}",
                                  fill="black")
 os.makedirs("docs", exist_ok=True)
 fig.save(args.fig)
