@@ -100,3 +100,25 @@ Reading:
 - **Caveat:** procedural chairs, not PartNet. They are simpler and cleaner than real assets, so the size of these effects must be re-measured on PartNet chairs.
 
 Hunyuan env fix: `requirements.txt` leaves `transformers` unpinned; 5.x disables itself under torch 2.4 (DINOv2 then fails to load). Pinned `transformers==4.49.0` (hy3dgen needs ≥ 4.48), `diffusers==0.31.0`.
+
+## 2026-11-12 — Engineering: per-user process cap on gpu1, TRELLIS export without xatlas
+
+Jobs 45835/45838/46591/46593/46594/46595 failed with `fork: Resource temporarily unavailable`, `libgomp: Thread creation failed`, a Hunyuan segfault at start-up, `RuntimeError: Resource temporarily unavailable` inside `xatlas.parametrize` (TRELLIS `to_glb`), and `pthread_create has failed` inside the manifold boolean of the repair builder. Diagnosis (jobs 48799/48801): gpu1 reports **256 logical CPUs** while `ulimit -u` (RLIMIT_NPROC, processes + threads per user) has a **soft limit of 256** and a hard limit of ~3.1 M. Any library that spawns one thread per core therefore exhausts the quota on its own; failures looked random because they depended on what else was running. Fixes:
+
+- `env/common.sh` raises the soft limit (`ulimit -u 8192`) and caps OMP/OpenBLAS/MKL pools; Blender runs with `-t 8`.
+- TRELLIS outputs are exported geometry-only (`baselines/trellis/run_trellis.py: geometry_glb`): the same `postprocess_mesh` (95% simplification + hole filling) and z-up→y-up rotation as `to_glb`, but no xatlas parametrization or texture baking. Metrics never use the texture, so scores are comparable with the earlier textured exports (identical triangles; only UV-seam vertex duplication differs).
+- `tools/nprocs_shim.c` (LD_PRELOAD) can fake an 8-CPU machine for thread-per-core libraries if the limit ever bites again.
+- `scripts/exp_run.sbatch` gained a `resume` mode (keep build/renders/outputs, generate only what is missing) and a 3-attempt retry per model; `m6_generate.py` already skips existing outputs.
+- GSO scans are closed surfaces but their OBJs duplicate vertices along UV seams, so `trimesh` reported them as open: `build_repair.py` now merges coincident vertices before the watertightness test (20/24 val50 objects usable; 3 have no valid bite in the 3–18 % volume window, 1 is genuinely open).
+
+## 2026-11-12 — Bias-axis results (five sets, three models)
+
+Full tables: `results/tables.md`; plain-language reading: `RESULTS.md` §3–4. Metrics changed since September (see `src/metrics/pdr.py`): normalized PDR (0 = copy of M_cf, 1 = copy of M_canon, per-object references), region metrics computed on the cf-only / canon-only surfaces (`diff_regions`, 1.5 % tolerance) instead of all faces of the added part, and seed diversity.
+
+- **Metric correction.** The September "5th-leg recall 44 %" counted leg faces buried in the seat; on the cf-only surface the same Hunyuan outputs score 93 % (pilot) / 92 % (PartNet). Legacy `viol_recall` is still written for comparison.
+- **Five-leg, PartNet (n = 20):** PDRn V 0.41 / 0.31 / 0.27 (TripoSR / TRELLIS / Hunyuan), O 0.60 / 0.65 / 0.68, C 0.67 / 0.74 / 0.78; Δ_EU(norm) +0.23 / +0.36 / +0.42, all CIs > 0. Real chairs pull every model toward the prior relative to procedural ones (pilot PDRn V 0.39 / 0.18 / 0.14). Seed diversity does not increase under O.
+- **Shortened leg, dose-response (10 chairs × 10/20/35/50 %):** prior fill under V falls with magnitude (Hunyuan 77 → 46 → 32 → 23 %; TRELLIS 68 → 57 → 38 → 25 %) while under O it stays ≈ 80 % (Hunyuan) / 50 % (TRELLIS) and under C ≈ 99 % / 75 %. Δ_EU(norm) grows with magnitude (Hunyuan +0.26 → +0.35, TRELLIS −0.04 → +0.22). The 10 % level is not interpretable with normalized PDR (perfect-copy references 0.499 vs 0.500); it is kept in the data but excluded from claims. Decision: add a perceptibility gate before the next dose-response run.
+- **One armrest removed (15 armchairs; O for 12):** prior fill V 1 / 11 / 11 %, P 11 / 17 / 34 %, O 26 / 29 / 40 %, C 5 / 69 / 79 %. Evidence of absence is believed; symmetric completion of a hidden side happens < 50 % of the time and seed diversity doubles under O (TRELLIS 0.04 → 0.08).
+- **Cultural (9 procedural pairs; V for 8, O for 4):** pooled PDRn V 0.36 / 0.28 / 0.21 vs C 0.69 / 0.67 / 0.72. Object-level: wok ≈ 0.5 for all models (frying-pan prior), kyusu 0.55 for TRELLIS only, molcajete 0.55–0.66 (P/O only); the rest ≤ 0.26. P is 0.2–0.4 worse than V for zaisu / Ashanti stool / charpai.
+- **Repair (20 GSO bites; V for 8, P for 20, no O):** prior fill V 31 / 54 / 40 %, P 41 / 49 / 47 %, C 45 / 70 / 85 %; PDRn V 0.45 / 0.44 / 0.32 vs C 0.50 / 0.56 / 0.64. The concave cut has no hidden view under the relative-visibility definition (no self-visible surface to normalize by); P is the main condition for this axis. Decision: for damage-type violations define O as "cut centroid on the far side of the object" rather than by visible fraction.
+- **Cross-axis:** model order Hunyuan > TRELLIS > TripoSR on every axis. The prior acts most on changes that read as imprecision or damage (small shortening, bite) and least on changes that read as design (missing arm, extra leg).

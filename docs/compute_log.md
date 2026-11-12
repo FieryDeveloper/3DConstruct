@@ -12,3 +12,14 @@
 | 2026-09-29 | M5 | 23639 | 1x RTX 6000 Ada | 2 min 3 s | 0.03 | camera search + V/P/O/C renders |
 | 2026-09-29 | M6 | 23641 | 3x RTX 6000 Ada | 1 h 10 min 45 s | 3.54 | TripoSR + TRELLIS generation + eval |
 | 2026-09-29 | M6b | 23648 | 1x RTX 6000 Ada | 1 h 24 min 29 s | 1.41 | Hunyuan3D-2mini generation + eval (all 3 models) |
+| 2026-09-29 | M4–M6 PartNet | partnet_m4_m6 | 3x RTX 6000 Ada | ~2 h | ~6 | PartNet five-legged chairs, 3 models |
+| 2026-11-05 | cultural pilot | cultural_pilot | 1x RTX 6000 Ada | ~25 min | 0.4 | TRELLIS on 9 cultural objects, feature visible |
+| 2026-11-11 | re-score | 46592 | CPU (24 cores) | 1 h 38 min | 0 | pilot + PartNet five-leg re-scored with normalized PDR / region metrics / diversity |
+| 2026-11-11 | shortleg | 46593 | 2x RTX 6000 Ada | 3 h 38 min | 7.3 | build + cameras + TripoSR/Hunyuan; TRELLIS died (process cap) |
+| 2026-11-11 | onearm | 46594 | 2x RTX 6000 Ada | 1 h 19 min | 2.6 | build + cameras + TripoSR/Hunyuan; TRELLIS died (process cap) |
+| 2026-11-11 | cultural, repair | 46591, 46595 | 2x RTX 6000 Ada | 1 min, 1 min | 0.1 | failed at generation start (process cap) / 0 watertight GSO meshes |
+| 2026-11-12 | diagnostics | 48794, 48799, 48801 | CPU | 3 min | 0 | process-cap diagnosis, LD_PRELOAD shim, repair build test |
+| 2026-11-12 | onearm resume | 48796 | 2x RTX 6000 Ada | 1 h 02 min | 2.1 | TRELLIS generation + full re-score |
+| 2026-11-12 | shortleg resume | 48797 | 2x RTX 6000 Ada | 2 h 42 min | 5.4 | TRELLIS generation + full re-score |
+| 2026-11-12 | cultural V/O | 48800 | 2x RTX 6000 Ada | 45 min | 1.5 | 9 objects × V/P/O/C × 3 models |
+| 2026-11-12 | repair | 48802 | 2x RTX 6000 Ada | 1 h 03 min | 2.1 | 20 GSO bites: build + cameras + 3 models + scoring |

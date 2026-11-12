@@ -9,17 +9,21 @@ Image-to-3D models have seen thousands of four-legged chairs. Show them a chair 
 - 📊 **[RESULTS.md](RESULTS.md)**: what we have run so far and what it means (plain language)
 - 🧾 **[docs/decisions.md](docs/decisions.md)**: every design decision, with numbers
 
-## Headline (pilot, 20 procedural five-legged chairs)
+## Headline (five bias axes, three models — 12 Nov 2026)
 
-| Model | PDR, leg visible | PDR, leg hidden | Δ_EU (evidence-use gap) | 5th-leg recall, visible |
-|---|---|---|---|---|
-| TripoSR | 0.45 | 0.52 | +0.07 | 23% |
-| TRELLIS | 0.39 | 0.56 | +0.16 | 40% |
-| Hunyuan3D-2mini | 0.38 | 0.57 | +0.19 | 44% |
+Normalized PDR: **0 = output copies what the image shows, 1 = output copies the typical object.** "V" = unusual part clearly visible, "C" = the typical object shown from the same camera. Full tables in [results/tables.md](results/tables.md).
 
-All three models respond to visible evidence, but even the best rebuilds under half of the visible fifth leg. See [RESULTS.md](RESULTS.md). These are pilot numbers; the PartNet re-run is next.
+| Axis | Set | Hunyuan3D-2mini V → C | TRELLIS V → C | TripoSR V → C | Where the prior wins |
+|---|---|---|---|---|---|
+| Extra part (5th leg) | 20 PartNet chairs | 0.27 → 0.78 | 0.31 → 0.74 | 0.41 → 0.67 | real vs procedural chairs; TripoSR |
+| Shortened leg (dose-response) | 10 chairs × 4 magnitudes | 0.28 → 0.72 (50 %) | 0.30 → 0.66 (50 %) | 0.25 → 0.42 | **small deviations**: at 20 % half of the missing leg is restored |
+| Missing armrest | 15 PartNet armchairs | 0.24 → 0.63 | 0.28 → 0.62 | 0.31 → 0.40 | partial visibility; a visibly missing arm stays missing (11 % put back) |
+| Cultural object vs Western counterpart | 9 procedural pairs | 0.21 → 0.72 | 0.28 → 0.67 | 0.36 → 0.69 | **wok, kyusu, molcajete** |
+| Damage on real scans (bite) | 20 GSO objects | 0.32 → 0.64 | 0.44 → 0.56 | 0.45 → 0.50 | **damage**: 40–54 % of a visible bite is filled back |
 
-![M6 pilot result](results_figures/m6_pdr.png)
+Models build what they see when the unusual part is salient, fall back on the typical object when it is hidden, and "correct" small deviations and damage even when they are in plain view. See [RESULTS.md](RESULTS.md).
+
+![dose-response](results/shortleg/m6_shortleg_dose.png)
 
 ## Repository layout
 
@@ -38,8 +42,9 @@ scripts/              milestone drivers (m0 … m6) and the SLURM job files we r
 tests/                alignment, visibility, and PDR unit tests
 configs/              categories, camera-search thresholds, frozen object-ID subsets
 env/common.sh         shared environment variables (caches, CUDA arch, attention backend)
-results/metrics/      small JSON outputs behind every number in RESULTS.md
-results_figures/      figures used in RESULTS.md
+results/              per-set figures, summaries, per-object rows (results/rows) and tables.md
+results_figures/      September pilot figures
+tools/                nprocs_shim.c (LD_PRELOAD CPU-count shim for process-capped nodes)
 docs/                 decisions, blockers, compute log
 ```
 

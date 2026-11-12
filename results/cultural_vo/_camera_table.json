@@ -1,0 +1,110 @@
+[
+ {
+  "id": "zaisu",
+  "nV": 46,
+  "nP": 3,
+  "nO": 0,
+  "V_vf": 1.0,
+  "P_vf": 0.459,
+  "O_vf": null,
+  "V_pitch": -8.2,
+  "P_pitch": -6.7,
+  "O_pitch": null
+ },
+ {
+  "id": "chabudai",
+  "nV": 73,
+  "nP": 25,
+  "nO": 43,
+  "V_vf": 1.0,
+  "P_vf": 0.361,
+  "O_vf": 0.047,
+  "V_pitch": 3.1,
+  "P_pitch": 20.0,
+  "O_pitch": 47.0
+ },
+ {
+  "id": "kyusu",
+  "nV": 91,
+  "nP": 21,
+  "nO": 16,
+  "V_vf": 0.835,
+  "P_vf": 0.438,
+  "O_vf": 0.032,
+  "V_pitch": 20.0,
+  "P_pitch": 23.1,
+  "O_pitch": 20.9
+ },
+ {
+  "id": "wok",
+  "nV": 64,
+  "nP": 20,
+  "nO": 26,
+  "V_vf": 1.0,
+  "P_vf": 0.431,
+  "O_vf": 0.025,
+  "V_pitch": -0.3,
+  "P_pitch": 9.7,
+  "O_pitch": 32.3
+ },
+ {
+  "id": "ashanti_stool",
+  "nV": 178,
+  "nP": 1,
+  "nO": 0,
+  "V_vf": 1.0,
+  "P_vf": 0.597,
+  "O_vf": null,
+  "V_pitch": 20.0,
+  "P_pitch": -23.6,
+  "O_pitch": null
+ },
+ {
+  "id": "tagine",
+  "nV": 159,
+  "nP": 37,
+  "nO": 0,
+  "V_vf": 1.0,
+  "P_vf": 0.451,
+  "O_vf": null,
+  "V_pitch": 20.0,
+  "P_pitch": -14.4,
+  "O_pitch": null
+ },
+ {
+  "id": "charpai",
+  "nV": 156,
+  "nP": 10,
+  "nO": 0,
+  "V_vf": 0.902,
+  "P_vf": 0.469,
+  "O_vf": null,
+  "V_pitch": 20.0,
+  "P_pitch": 4.4,
+  "O_pitch": null
+ },
+ {
+  "id": "molcajete",
+  "nV": 0,
+  "nP": 11,
+  "nO": 47,
+  "V_vf": null,
+  "P_vf": 0.44,
+  "O_vf": 0.044,
+  "V_pitch": null,
+  "P_pitch": 2.7,
+  "O_pitch": 43.8
+ },
+ {
+  "id": "dallah",
+  "nV": 131,
+  "nP": 53,
+  "nO": 0,
+  "V_vf": 0.96,
+  "P_vf": 0.435,
+  "O_vf": null,
+  "V_pitch": 20.0,
+  "P_pitch": -0.8,
+  "O_pitch": null
+ }
+]
