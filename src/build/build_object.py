@@ -22,6 +22,10 @@ ROLE_MAP = {
     "chair_seat": "seat", "seat_surface": "seat", "seat_frame": "seat",
     "chair_back": "back",
     "chair_arm": "arm",
+    # Table
+    "tabletop": "top",
+    # Mug
+    "handle": "handle", "body": "body",
 }
 
 

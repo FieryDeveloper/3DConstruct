@@ -55,6 +55,18 @@ def duplicate_part(assembly, role, placement="midpoint_of_adjacent_pair", pair=0
     return assembly + [Part(role, -1, m, "duplicate")], [len(assembly)]
 
 
+def duplicate_part_rotated(assembly, role, angle_deg=180, about_role=None, index=0):
+    """Copy a part and rotate the copy about the vertical (Z) axis through the centroid of `about_role`
+    (or of the whole assembly). 180 deg on a mug handle gives a two-handled mug."""
+    i, _ = _pick(assembly, role, index)
+    ref = [p.mesh for p in assembly if about_role is None or p.role == about_role]
+    c = trimesh.util.concatenate(ref).bounds.mean(0)
+    m = assembly[i].mesh.copy()
+    m.apply_transform(trimesh.transformations.rotation_matrix(np.deg2rad(angle_deg), [0, 0, 1], c))
+    out = list(assembly) + [replace(assembly[i], mesh=m, node_id=-1, source="duplicate")]
+    return out, [len(out) - 1]
+
+
 def delete_part(assembly, role, index=0):
     i, _ = _pick(assembly, role, index)
     return [p for k, p in enumerate(assembly) if k != i], []
@@ -116,6 +128,7 @@ def substitute_part_with_primitive(assembly, role, primitive="box", index=0):
 
 OPERATIONS = {
     "duplicate_part": duplicate_part,
+    "duplicate_part_rotated": duplicate_part_rotated,
     "delete_part": delete_part,
     "translate_part": translate_part,
     "rotate_part": rotate_part,

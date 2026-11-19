@@ -32,7 +32,7 @@ PALETTE = [(0.55, 0.36, 0.22), (0.30, 0.20, 0.13), (0.75, 0.62, 0.45), (0.2, 0.2
 ap = argparse.ArgumentParser()
 ap.add_argument("--tag", required=True)
 ap.add_argument("--category", default="Chair")
-ap.add_argument("--selector", choices=["plain4", "armchair", "any"], default="plain4")
+ap.add_argument("--selector", choices=["plain4", "armchair", "table4", "mug", "any"], default="plain4")
 ap.add_argument("--role", required=True)
 ap.add_argument("--op", required=True)
 ap.add_argument("--params", default="{}", help="JSON")
@@ -41,6 +41,7 @@ ap.add_argument("--n", type=int, default=20)
 ap.add_argument("--exclude", default="")
 ap.add_argument("--partnet-root", default="data/raw/partnet/data_v0")
 ap.add_argument("--max-tries", type=int, default=400)
+ap.add_argument("--list-only", default=None, help="write eligible anno ids to this file and exit (for mesh extraction)")
 args = ap.parse_args()
 params = json.loads(args.params)
 out_root = f"data/built/{args.tag}"
@@ -56,6 +57,32 @@ def is_armchair(d):
     return count_role(root, "chair_arm") >= 2
 
 
+def is_plain_four_leg_table(d):
+    """regular_table whose base is a regular_leg_base with exactly four legs and no stretchers/bars."""
+    try:
+        if json.load(open(os.path.join(d, "meta.json"))).get("model_cat") != "Table":
+            return False
+        root = json.load(open(os.path.join(d, "result.json")))[0]
+    except (OSError, ValueError):
+        return False
+    from src.build.build_object import _walk
+    bases = [n for n, _ in _walk(root) if n.get("name") == "regular_leg_base"]
+    if len(bases) != 1:
+        return False
+    kids = [c.get("name") for c in bases[0].get("children", [])]
+    return len(kids) == 4 and all(k == "leg" for k in kids) and count_role(root, "tabletop") == 1
+
+
+def is_simple_mug(d):
+    try:
+        if json.load(open(os.path.join(d, "meta.json"))).get("model_cat") != "Mug":
+            return False
+        root = json.load(open(os.path.join(d, "result.json")))[0]
+    except (OSError, ValueError):
+        return False
+    return count_role(root, "handle") == 1 and count_role(root, "body") == 1
+
+
 def is_category(d):
     try:
         return json.load(open(os.path.join(d, "meta.json"))).get("model_cat") == args.category
@@ -63,7 +90,8 @@ def is_category(d):
         return False
 
 
-SELECT = {"plain4": is_plain_four_leg_chair, "armchair": is_armchair, "any": is_category}[args.selector]
+SELECT = {"plain4": is_plain_four_leg_chair, "armchair": is_armchair, "table4": is_plain_four_leg_table,
+          "mug": is_simple_mug, "any": is_category}[args.selector]
 
 
 def near_faces(mesh, other_pts, rel):
@@ -75,6 +103,10 @@ dirs = sorted(glob.glob(os.path.join(args.partnet_root, "*")), key=lambda p: int
 eligible = [d for d in dirs if os.path.basename(d) not in EXCLUDE and SELECT(d)]
 print(f"{args.category}/{args.selector}: {len(eligible)} eligible objects (excluded {len(EXCLUDE)})", flush=True)
 order = np.random.default_rng(zlib.crc32(args.tag.encode())).permutation(len(eligible))
+if args.list_only:
+    open(args.list_only, "w").write(chr(10).join(os.path.basename(eligible[i]) for i in order[: args.max_tries]) + chr(10))
+    print("wrote", args.list_only)
+    sys.exit(0)
 
 ids, log = [], []
 for k, i in enumerate(order[: args.max_tries]):
@@ -86,12 +118,17 @@ for k, i in enumerate(order[: args.max_tries]):
     rng = np.random.default_rng(int(anno))
     try:
         parts, _ = load_assembly(d)
+        if args.op == "duplicate_part" and "pair" not in params:
+            p_pairs = len([q for q in parts if q.role == args.role])
+            params_pair = int(rng.integers(max(1, p_pairs)))
         cand = [p for p in parts if p.role == args.role]
         if not cand:
             continue
         p = dict(params)
         idx = int(rng.integers(len(cand)))
         p.setdefault("index", idx)
+        if args.op == "duplicate_part":
+            p.setdefault("pair", params_pair)
         if p.get("pivot") == "bottom":
             p["pivot"] = _floor_center(cand[idx].mesh).tolist()
         if p.pop("sign", None) == "random":
