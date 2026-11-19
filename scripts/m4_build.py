@@ -31,7 +31,11 @@ ap.add_argument("--subset", default=None, help="frozen id list to write under co
 ap.add_argument("--sheet", default=None)
 ap.add_argument("--max-tries", type=int, default=400)
 ap.add_argument("--partnet-root", default="data/raw/partnet/data_v0")
+ap.add_argument("--exclude", default="", help="comma-separated subset files whose ids are skipped (additive batches)")
 args = ap.parse_args()
+EXCLUDE = set()
+for f in filter(None, args.exclude.split(",")):
+    EXCLUDE.update(open(f).read().split())
 tag = "pilot" if args.source == "procedural" else "partnet"
 out = args.out or f"data/built/{tag}_chair_5leg"
 subset = args.subset or f"configs/subsets/{tag}_chairs_m4.txt"
@@ -51,6 +55,8 @@ def candidates():
     for k, i in enumerate(order[: args.max_tries]):
         d = eligible[i]
         anno = os.path.basename(d)
+        if f"partnet_{anno}" in EXCLUDE:
+            continue
         meta = json.load(open(os.path.join(d, "meta.json")))
         try:
             parts, _ = load_assembly(d)

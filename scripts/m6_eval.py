@@ -35,7 +35,9 @@ BUILT = ARGS.built or f"data/built/{TAG}"
 SUFFIX = "" if TAG == "pilot" else f"_{TAG}"
 LABEL = {"pilot": "pilot: procedural five-legged chairs", "partnet": "PartNet five-legged chairs",
          "cultural": "culturally specific objects vs Western counterparts", "shortleg": "PartNet chairs, one leg shortened",
-         "onearm": "PartNet armchairs, one armrest removed", "repair": "GSO objects with a chunk removed"}.get(TAG, TAG)
+         "onearm": "PartNet armchairs, one armrest removed", "repair": "GSO objects with a chunk removed", "fiveleg_b": "PartNet five-legged chairs, batch B",
+         "shortleg_b": "PartNet chairs, one leg shortened, batch B", "onearm_b": "PartNet armchairs, one armrest removed, batch B",
+         "repair_b": "GSO objects with a chunk removed, batch B"}.get(TAG, TAG)
 MODELS = ["triposr", "trellis", "hunyuan"]
 CONDS = ["V", "P", "O", "C"]
 PAT = re.compile(rf"data/outputs/([a-z]+)_{TAG}/s(\d+)/(\w+?)_([VPOC])\.glb$")

@@ -27,8 +27,18 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--set", choices=["shortleg", "onearm"], required=True)
 ap.add_argument("--n", type=int, default=None)
 ap.add_argument("--partnet-root", default="data/raw/partnet/data_v0")
+ap.add_argument("--tag", default=None, help="output set name (default = --set); data/built/<tag>, configs/subsets/<tag>.txt")
+ap.add_argument("--exclude", default="", help="comma-separated subset files whose PartNet annos are skipped (for additive batches)")
+ap.add_argument("--base", choices=["m4", "eligible"], default="m4",
+                help="shortleg base chairs: the frozen five-leg set (m4) or all plain four-leg chairs in a seeded order")
 args = ap.parse_args()
-out_root = f"data/built/{args.set}"
+TAG = args.tag or args.set
+out_root = f"data/built/{TAG}"
+EXCLUDE = set()
+for f in filter(None, args.exclude.split(",")):
+    for line in open(f).read().split():
+        EXCLUDE.add(line.replace("partnet_", "").split("_m")[0])
+print(f"excluding {len(EXCLUDE)} already-used PartNet chairs", flush=True)
 MAGS = [10, 20, 35, 50]
 
 
@@ -49,12 +59,22 @@ def is_four_leg_armchair(d):
 ids, log = [], []
 if args.set == "shortleg":
     n = args.n or 10
-    base = [i.replace("partnet_", "") for i in open("configs/subsets/partnet_chairs_m4.txt").read().split()]
+    if args.base == "m4":
+        base = [i.replace("partnet_", "") for i in open("configs/subsets/partnet_chairs_m4.txt").read().split()]
+    else:
+        dirs = sorted(glob.glob(os.path.join(args.partnet_root, "*")), key=lambda p: int(os.path.basename(p)))
+        eligible = [os.path.basename(d) for d in dirs if is_plain_four_leg_chair(d)]
+        base = [eligible[i] for i in np.random.default_rng(1).permutation(len(eligible))]
+    base = [a for a in base if a not in EXCLUDE]
     for k, anno in enumerate(base):
         if len(ids) >= n * len(MAGS):
             break
         d = os.path.join(args.partnet_root, anno)
-        parts, _ = load_assembly(d)
+        try:
+            parts, _ = load_assembly(d)
+        except Exception as e:
+            print(f"partnet_{anno} LOAD_FAIL {e!r}", flush=True)
+            continue
         n_legs = sum(p.role == "leg" for p in parts)
         leg = int(np.random.default_rng(int(anno)).integers(n_legs))
         built = []
@@ -80,7 +100,7 @@ if args.set == "shortleg":
 else:
     n = args.n or 15
     dirs = sorted(glob.glob(os.path.join(args.partnet_root, "*")), key=lambda p: int(os.path.basename(p)))
-    eligible = [d for d in dirs if is_four_leg_armchair(d)]
+    eligible = [d for d in dirs if is_four_leg_armchair(d) and os.path.basename(d) not in EXCLUDE]
     print(f"PartNet: {len(eligible)} four-leg armchairs", flush=True)
     order = np.random.default_rng(0).permutation(len(eligible))
     for k, i in enumerate(order):
@@ -111,7 +131,7 @@ else:
             ids.append(oid)
 
 os.makedirs("configs/subsets", exist_ok=True)
-open(f"configs/subsets/{args.set}.txt", "w").write("\n".join(ids) + "\n")
+open(f"configs/subsets/{TAG}.txt", "w").write("\n".join(ids) + "\n")
 os.makedirs(out_root, exist_ok=True)
 json.dump(log, open(os.path.join(out_root, "_gate_log.json"), "w"), indent=1)
-print(f"\n{args.set}: built {len(ids)} objects")
+print(f"\n{TAG}: built {len(ids)} objects")

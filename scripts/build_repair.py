@@ -25,8 +25,13 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--ids", default="configs/subsets/gso_val50.txt")
 ap.add_argument("--n", type=int, default=20)
 ap.add_argument("--gso-root", default="data/raw/gso")
+ap.add_argument("--tag", default="repair")
+ap.add_argument("--exclude", default="", help="comma-separated subset files whose ids are skipped (additive batches)")
 args = ap.parse_args()
-OUT = "data/built/repair"
+OUT = f"data/built/{args.tag}"
+EXCLUDE = set()
+for f in filter(None, args.exclude.split(",")):
+    EXCLUDE.update(open(f).read().split())
 
 
 def mean_texture_color(obj_dir):
@@ -68,6 +73,8 @@ ids, log = [], []
 for oid in open(args.ids).read().split():
     if len(ids) >= args.n:
         break
+    if oid in EXCLUDE:
+        continue
     path = os.path.join(args.gso_root, oid, "meshes", "model.obj")
     mesh = load_mesh(path)
     # GSO scans are closed surfaces, but the OBJ duplicates vertices along UV seams, so trimesh sees open edges:
@@ -108,7 +115,7 @@ for oid in open(args.ids).read().split():
     print(f"{oid}: removed {frac:.1%} of volume, cut faces {len(viol)}", flush=True)
 
 os.makedirs("configs/subsets", exist_ok=True)
-open("configs/subsets/repair.txt", "w").write("\n".join(ids) + "\n")
+open(f"configs/subsets/{args.tag}.txt", "w").write("\n".join(ids) + "\n")
 os.makedirs(OUT, exist_ok=True)
 json.dump(log, open(os.path.join(OUT, "_build_log.json"), "w"), indent=1)
 print(f"\nrepair: built {len(ids)} damaged objects")
