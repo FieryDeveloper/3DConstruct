@@ -34,7 +34,7 @@ ap.add_argument("--partnet-root", default="data/raw/partnet/data_v0")
 ap.add_argument("--exclude", default="", help="comma-separated subset files whose ids are skipped (additive batches)")
 args = ap.parse_args()
 EXCLUDE = set()
-for f in filter(None, args.exclude.split(",")):
+for f in filter(os.path.exists, args.exclude.split(",")):
     EXCLUDE.update(open(f).read().split())
 tag = "pilot" if args.source == "procedural" else "partnet"
 out = args.out or f"data/built/{tag}_chair_5leg"

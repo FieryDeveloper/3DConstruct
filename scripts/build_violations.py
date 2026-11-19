@@ -35,7 +35,7 @@ args = ap.parse_args()
 TAG = args.tag or args.set
 out_root = f"data/built/{TAG}"
 EXCLUDE = set()
-for f in filter(None, args.exclude.split(",")):
+for f in filter(os.path.exists, args.exclude.split(",")):
     for line in open(f).read().split():
         EXCLUDE.add(line.replace("partnet_", "").split("_m")[0])
 print(f"excluding {len(EXCLUDE)} already-used PartNet chairs", flush=True)

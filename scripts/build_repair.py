@@ -30,7 +30,7 @@ ap.add_argument("--exclude", default="", help="comma-separated subset files whos
 args = ap.parse_args()
 OUT = f"data/built/{args.tag}"
 EXCLUDE = set()
-for f in filter(None, args.exclude.split(",")):
+for f in filter(os.path.exists, args.exclude.split(",")):
     EXCLUDE.update(open(f).read().split())
 
 
