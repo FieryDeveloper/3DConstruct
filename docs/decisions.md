@@ -111,6 +111,18 @@ Jobs 45835/45838/46591/46593/46594/46595 failed with `fork: Resource temporarily
 - `scripts/exp_run.sbatch` gained a `resume` mode (keep build/renders/outputs, generate only what is missing) and a 3-attempt retry per model; `m6_generate.py` already skips existing outputs.
 - GSO scans are closed surfaces but their OBJs duplicate vertices along UV seams, so `trimesh` reported them as open: `build_repair.py` now merges coincident vertices before the watertightness test (20/24 val50 objects usable; 3 have no valid bite in the 3–18 % volume window, 1 is genuinely open).
 
+## 2026-11-20 — Dataset expansion: replication batches, five new chair families, tables and mugs
+
+**Goal.** Reach a dataset of well over 150 counterfactual objects with several independent families per bias axis, and check the 12 Nov numbers on fresh objects.
+
+**What was built.** (1) Batch B of every first-wave set on disjoint objects: `fiveleg_b` 30, `shortleg_b` 40, `onearm_b` 15, `repair_b` 22 (the builders gained `--tag/--exclude/--base`). (2) A generic family builder, `scripts/build_family.py` (category × selector × part role × operation × JSON params, per-object random part choice, `pivot:"bottom"` hinge, `sign:"random"`), used for five chair families of 20: delete a leg (`chair_3leg`), scale one leg 2.6× in x/y (`chair_fatleg`), replace a leg by a cylinder (`chair_cylleg`), rotate the back ±30° about its base (`chair_backtilt`), scale the back 1.6× in z (`chair_tallback`). (3) Table and mug selectors (`table4`: regular_leg_base with exactly four legs and one tabletop; `mug`: one handle, one body) plus a `duplicate_part_rotated` operation (copy rotated about the body axis, for a second mug handle); five sets of 20 are running: `table_5leg`, `table_3leg`, `table_shortleg`, `mug_nohandle`, `mug_2handle`. Gate pass rates for the new chair families were 20/20 (3leg), 20/30 (fatleg, connectivity), 20/36 (backtilt, manifold), 20/25 (tallback), 20/20 (cylleg).
+
+**Results.** All first-wave conclusions replicate (RESULTS.md §3.6). New: visible absence of a leg is believed (3 % put back) but the hidden leg is restored 60–80 %, more than the hidden armrest; a tilted or taller back is copied almost perfectly (PDRn 0.15–0.22, 87–92 % of the new surface kept); a 2.6× thick leg is half-slimmed by TRELLIS/TripoSR; the cylinder-leg substitution is below the metric's resolution and is kept as a negative control.
+
+**Decisions.** Keep `chair_cylleg` in the release as a negative control, not as evidence. Treat *prior fill* as undefined for enlargements and hinge rotations (the canon-only region is empty or within tolerance); report PDRn and evidence-kept for those. The O condition is reported only where ≥ 10 objects have an O camera (`chair_backtilt` has 3, `chair_tallback` 0).
+
+**Engineering.** The build command in `exp_run.sbatch` is now run without `eval` (brace expansion mangled JSON `--params`; three jobs were lost to it). PartNet table/mug meshes were extracted from the 107 GB archive by anno id (`--list-only` + `set -f`; an unquoted glob had silently matched only meta files the first time). The mirror on sycamore (`/work/users/g/u/guam/countershape`, group `rc_sm_h100_psx`, rw) carries code, results and built data for rishp and yuvraj.
+
 ## 2026-11-12 — Bias-axis results (five sets, three models)
 
 Full tables: `results/tables.md`; plain-language reading: `RESULTS.md` §3–4. Metrics changed since September (see `src/metrics/pdr.py`): normalized PDR (0 = copy of M_cf, 1 = copy of M_canon, per-object references), region metrics computed on the cf-only / canon-only surfaces (`diff_regions`, 1.5 % tolerance) instead of all faces of the added part, and seed diversity.

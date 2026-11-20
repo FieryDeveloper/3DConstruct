@@ -23,3 +23,13 @@
 | 2026-11-12 | shortleg resume | 48797 | 2x RTX 6000 Ada | 2 h 42 min | 5.4 | TRELLIS generation + full re-score |
 | 2026-11-12 | cultural V/O | 48800 | 2x RTX 6000 Ada | 45 min | 1.5 | 9 objects × V/P/O/C × 3 models |
 | 2026-11-12 | repair | 48802 | 2x RTX 6000 Ada | 1 h 03 min | 2.1 | 20 GSO bites: build + cameras + 3 models + scoring |
+| 2026-11-19 | shortleg_b | 52698 | 2x RTX 6000 Ada | 3 h 46 min | 7.5 | 40 chairs × 4 magnitudes, replication batch, 3 models |
+| 2026-11-19 | onearm_b | 52700 | 2x RTX 6000 Ada | 1 h 26 min | 2.9 | 15 armchairs, replication batch |
+| 2026-11-19 | fiveleg_b | 52702 | 2x RTX 6000 Ada | 2 h 58 min | 5.9 | 30 chairs, replication batch |
+| 2026-11-19 | repair_b | 52703 | 2x RTX 6000 Ada | 1 h 00 min | 2.0 | 22 GSO bites, replication batch |
+| 2026-11-20 | chair_3leg | 52706 | 2x RTX 6000 Ada | 2 h 02 min | 4.1 | 20 chairs, one leg deleted |
+| 2026-11-20 | chair_cylleg | 52710 | 2x RTX 6000 Ada | 1 h 51 min | 3.7 | 20 chairs, one leg → cylinder |
+| 2026-11-20 | chair_backtilt | 52911 | 2x RTX 6000 Ada | 1 h 42 min | 3.4 | 20 chairs, back tilted ±30° |
+| 2026-11-20 | chair_fatleg | 52912 | 2x RTX 6000 Ada | 2 h 01 min | 4.0 | 20 chairs, one leg 2.6× thick |
+| 2026-11-20 | chair_tallback | 52913 | 2x RTX 6000 Ada | 1 h 24 min | 2.8 | 20 chairs, back 1.6× tall |
+| 2026-11-20 | PartNet table/mug extraction | 52915 | CPU | 26 s | 0 | 399 objects unzipped by anno id |

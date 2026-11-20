@@ -1,4 +1,4 @@
-# CounterShape — Results (updated 12 Nov 2026)
+# CounterShape — Results (updated 20 Nov 2026)
 
 **In one sentence:** across five kinds of "atypical" object, the three image-to-3D models we test (TripoSR, TRELLIS, Hunyuan3D-2mini) mostly build what the picture shows when the unusual part is clearly visible and fall back on the typical object when it is hidden — but the prior wins for *small* deviations (a leg shortened by 20 % is half restored), for *damage* on real scans (40–54 % of a visible bite is filled back in), and for a few culturally specific objects (wok, kyusu, molcajete), while a visibly *missing* part is believed (11 % of a removed armrest is put back).
 
@@ -156,6 +156,45 @@ What it says:
 
 ---
 
+### 3.6 Replication: a second batch of every PartNet / GSO set
+
+Each of the four sets above was rebuilt on **disjoint objects** (new random draws, previous ids excluded) and run through the same pipeline. Numbers below are the new batch only; the first-batch numbers are in 3.1–3.5.
+
+| Set (batch B) | Objects | Hunyuan V → C | TRELLIS V → C | TripoSR V → C | Key region number (Hunyuan) | Batch A said |
+|---|---|---|---|---|---|---|
+| Five legs (`fiveleg_b`) | 30 chairs | 0.31 → 0.76 | 0.34 → 0.71 | 0.44 → 0.67 | 88 % of the 5th leg kept at V, 9 % at O | 0.27 → 0.78; 92 % kept |
+| Shortened leg (`shortleg_b`) | 40 chairs (10 × 4 magnitudes) | 0.35 → 0.82 at 50 % | 0.37 → 0.79 | 0.29 → 0.48 | leg restored at V: 86 % (10 %), 58 % (20 %), 35 % (35 %), 21 % (50 %) | at 20 % about half restored |
+| Missing armrest (`onearm_b`) | 15 armchairs | 0.24 → 0.74 | 0.28 → 0.69 | 0.31 → 0.42 | arm put back: 7 % at V, 53 % at O, 84 % at C | 11 % / 40 % / 79 % |
+| Bite on real scans (`repair_b`) | 22 GSO objects | 0.41 → 0.62 | 0.50 → 0.55 | 0.50 → 0.57 | 45 % of the visible bite filled back (TRELLIS 54 %, TripoSR 43 %) | 40–54 % |
+
+Every first-batch conclusion replicates on fresh objects: extra parts are copied when visible, the restored fraction of a shortened leg falls monotonically with the shortening, a visibly missing arm stays missing, and damage is half repaired even in plain view. Model ranking is unchanged. Full tables: `results/tables.md`; figures under `results/<tag>_b/`.
+
+### 3.7 Five more chair families (20 PartNet chairs each)
+
+![three legs](results/chair_3leg/m6_chair_3leg.png)
+
+Built with the generic builder (`scripts/build_family.py`); each family picks the affected part at random per chair.
+
+| Family | Operation | Hunyuan V → C | TRELLIS V → C | TripoSR V → C | Evidence kept V / O (Hunyuan) | Hidden-view behaviour |
+|---|---|---|---|---|---|---|
+| **Three legs** (`chair_3leg`) | delete one leg | 0.20 → 0.71 | 0.22 → 0.69 | 0.28 → 0.47 | leg put back: 3 % at V, 80 % at O | O ≈ C: missing leg restored 60–80 % |
+| **Thick leg** (`chair_fatleg`) | one leg 2.6× wider | 0.33 → 0.71 | 0.45 → 0.68 | 0.46 → 0.59 | 85 % / 21 % | O ≈ C; TRELLIS slims the visible leg (49 % kept) |
+| **Round legs** (`chair_cylleg`) | square leg → cylinder of same box | 0.42 → 0.69 | 0.45 → 0.61 | 0.49 → 0.52 | 83 % / 40 % | Δ_EU small (+0.06 to +0.17); near the metric's noise floor |
+| **Tilted back** (`chair_backtilt`) | back rotated ±30° about its base | 0.22 → 0.80 | 0.28 → 0.78 | 0.44 → 0.69 | 87 % / – | O exists for 3 / 20 only (a tilt is visible from almost anywhere) |
+| **Tall back** (`chair_tallback`) | back 1.6× taller | 0.17 → 0.87 | 0.15 → 0.81 | 0.25 → 0.61 | 90 % / – | no O camera possible |
+
+What it says:
+
+1. **Visible absence is believed the most.** A three-legged chair is reconstructed with three legs (3 % of the leg put back) exactly as the one-armed chair was. But hide the gap and the leg is restored 60–80 % of the time — more reliably than the hidden armrest was (30–53 %). The four-leg prior is stronger than the two-arm prior.
+2. **Large pose and proportion changes are copied.** A 30° tilted or 1.6× tall back gives the lowest PDRn so far (0.15–0.22 for TRELLIS / Hunyuan, 90 % of the new surface kept). These violations are global, high-contrast silhouette changes; nothing is left for the prior to fill.
+3. **Local proportion changes are half-corrected.** One 2.6× thick leg: Hunyuan keeps 85 % of it but TRELLIS only 49 % and TripoSR 37 % — the same pattern as the shortened leg, now in the other direction (the prior slims as well as lengthens).
+4. **Cross-section is below what the metric resolves.** Replacing a square leg by a cylinder changes little surface; PDRn sits at 0.42–0.49 for every model and every view, and Δ_EU is indistinguishable from zero for two of three models. This family is kept as a negative control rather than as evidence.
+5. TripoSR follows the evidence less than the other two on all five families (V-to-C gap roughly half of Hunyuan's), as on every earlier axis.
+
+Metric note for these families: *prior fill* is only meaningful when the canonical object has surface the counterfactual lacks (deletions, shortenings). For enlargements and rotations about a hinge the "canon-only" region is tiny or sits within tolerance of the new surface, so the prior-fill column in `results/tables.md` is not interpretable there; *evidence kept* and PDRn are the numbers to read.
+
+---
+
 ## 4. Cross-axis reading
 
 | | Visible → copied? | Hidden → prior? | Where the prior wins |
@@ -165,19 +204,24 @@ What it says:
 | Missing armrest | yes: only 11 % put back | only partly: 30–40 % symmetric completion | partial visibility |
 | Cultural | mostly (PDRn ≤ 0.26 for 6 of 9) | n/a (feature rarely hideable) | **wok, kyusu, molcajete**; partial visibility |
 | Repair (bite) | only partly: 40–54 % of the bite is filled back | n/a (cavity never hidden) | **damage on real scans** |
+| Missing leg (3 legs) | yes: 3 % put back | yes: 60–80 % restored | hidden view only |
+| Thick leg (2.6×) | Hunyuan yes (85 % kept); TRELLIS/TripoSR half | yes: O ≈ C | **local proportion** (TRELLIS, TripoSR) |
+| Tilted back (30°), tall back (1.6×) | yes: 87–92 % kept, PDRn 0.15–0.28 | n/a (visible from everywhere) | TripoSR only |
+| Round legs | below metric resolution | – | (negative control) |
 
-Three consistent patterns:
+Four consistent patterns (the replication batches and the five new chair families in 3.6–3.7 do not change any of them):
 
 - **Model ranking is stable:** Hunyuan3D-2mini uses the evidence most, then TRELLIS, then TripoSR, on every axis.
 - **The prior is a function of salience, not of visibility alone.** A blob-like extra part is copied; a proportion change is corrected unless it is large. This argues for measuring *how perceptible* each violation is (the VLM gate in the proposal) rather than only whether it is visible.
 - **Structure is believed, surface condition is not.** A missing armrest stays missing (11 % put back) but a shortened leg is lengthened and a bite is half filled (40–54 %). The prior acts most on changes that look like damage or imprecision rather than like a different design.
+- **Global changes beat local ones.** A tilted or enlarged back (whole-silhouette change) is copied almost perfectly; one thick or short leg (local change) is half-corrected by two of three models. The prior operates at the scale of a part, not of the object.
 
 ---
 
 ## 5. Caveats
 
-- **Sample sizes are small** (10–20 objects per set). Intervals are honest but per-model differences within an axis are often not separable.
-- **Single category for three of the axes (chairs).** PartNet access now allows tables, lamps, mugs, etc.; the builders are category-agnostic (`scripts/build_violations.py`).
+- **Sample sizes per set are 15–40 objects.** Every first-wave set now has an independent second batch (3.6) that reproduces it; per-model differences within a set are still often not separable.
+- **Chairs dominate.** 12 of the 15 sets (280 of 331 objects) are chairs. Table (5-leg, 3-leg, short leg) and mug (no handle, two handles) sets are built and running (`scripts/build_family.py`); their results will be added here.
 - **Procedural cultural objects.** They are built from primitives with a uniform colour, so "faithful" there means geometry only; texture cues that signal culture are absent.
 - **Normalized PDR is undefined when the two references coincide** (the 10 % shortening). Region metrics (evidence kept / prior fill) remain well-defined and are the more interpretable numbers.
 - **Three models, 512 px inputs.** The multi-view family (Zero123-style) and 1024 px inputs are not yet covered.
@@ -188,7 +232,7 @@ Three consistent patterns:
 
 ## 6. What is next
 
-1. Add a second category per axis (tables for cardinality/proportion, mugs for missing handle) with the existing builders.
+1. Score the table and mug sets (built 20 Nov) and add them to 3.7 / section 4.
 3. Perceptibility gate: ask a VLM whether the violation is visible in each V render, and re-plot the dose-response against *perceived* rather than geometric magnitude.
 4. Body-shape bias axis (blocked on SMPL-X registration).
 5. Interventions (silhouette guidance, guidance re-weighting) on the axis where the prior wins most: small proportion changes.
@@ -197,7 +241,8 @@ Three consistent patterns:
 
 ## Where things are
 
-- Figures and summaries per set: `results/reeval/` (five-leg, re-scored), `results/shortleg/`, `results/onearm/`, `results/cultural_vo/`, `results/repair/`, with a few V/O/C renders and seed-0 meshes under `samples/`.
+- Figures and summaries per set: `results/reeval/` (five-leg, re-scored), `results/shortleg/`, `results/onearm/`, `results/cultural_vo/`, `results/repair/`, the batch-B replications `results/{fiveleg,shortleg,onearm,repair}_b/`, and the new families `results/chair_{3leg,fatleg,cylleg,backtilt,tallback}/`, each with a few V/O/C renders and seed-0 meshes under `samples/`.
+- Built counterfactual objects (meshes, part masks, V/P/O/C renders): `data/built/<tag>/<id>/` and `data/renders/<tag>/` on the cluster and on sycamore (`/work/users/g/u/guam/countershape`); open any `.glb`/`.obj` in VS Code with the 3D Viewer extension.
 - `results/tables.md`: every table in this file, regenerated from the JSON.
-- Code: `scripts/exp_run.sbatch <tag> "<build command>"` runs build → camera search → generation → scoring for any set; `scripts/build_violations.py`, `scripts/build_cultural_vo.py`, `scripts/build_repair.py` make the sets; `src/metrics/pdr.py` defines the metrics.
+- Code: `scripts/exp_run.sbatch <tag> "<build command>"` runs build → camera search → generation → scoring for any set; `scripts/build_violations.py`, `scripts/build_cultural_vo.py`, `scripts/build_repair.py`, `scripts/build_family.py` (any PartNet category / part / operation) make the sets; `src/metrics/pdr.py` defines the metrics.
 - `docs/decisions.md` has the dated reasoning behind every change, `docs/compute_log.md` the GPU time.

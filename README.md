@@ -9,7 +9,9 @@ Image-to-3D models have seen thousands of four-legged chairs. Show them a chair 
 - 📊 **[RESULTS.md](RESULTS.md)**: what we have run so far and what it means (plain language)
 - 🧾 **[docs/decisions.md](docs/decisions.md)**: every design decision, with numbers
 
-## Headline (five bias axes, three models — 12 Nov 2026)
+## Headline (nine chair / object families, three models — 20 Nov 2026)
+
+**Dataset so far: 331 counterfactual objects in 15 sets** (260 PartNet chairs in 8 families, 20 procedural pilot chairs, 9 procedural cultural pairs, 42 damaged GSO scans), each with exact part-level ground truth and V/P/O/C renders; every first-wave set has an independent replication batch. Table and mug sets (100 objects) are built and being scored.
 
 Normalized PDR: **0 = output copies what the image shows, 1 = output copies the typical object.** "V" = unusual part clearly visible, "C" = the typical object shown from the same camera. Full tables in [results/tables.md](results/tables.md).
 
@@ -20,8 +22,12 @@ Normalized PDR: **0 = output copies what the image shows, 1 = output copies the 
 | Missing armrest | 15 PartNet armchairs | 0.24 → 0.63 | 0.28 → 0.62 | 0.31 → 0.40 | partial visibility; a visibly missing arm stays missing (11 % put back) |
 | Cultural object vs Western counterpart | 9 procedural pairs | 0.21 → 0.72 | 0.28 → 0.67 | 0.36 → 0.69 | **wok, kyusu, molcajete** |
 | Damage on real scans (bite) | 20 GSO objects | 0.32 → 0.64 | 0.44 → 0.56 | 0.45 → 0.50 | **damage**: 40–54 % of a visible bite is filled back |
+| Missing leg (three legs) | 20 PartNet chairs | 0.20 → 0.71 | 0.22 → 0.69 | 0.28 → 0.47 | hidden view: leg restored 60–80 %; visible: 3 % put back |
+| One leg 2.6× thick | 20 PartNet chairs | 0.33 → 0.71 | 0.45 → 0.68 | 0.46 → 0.59 | **local proportion**: TRELLIS keeps only half the thick leg |
+| Back tilted 30° / 1.6× taller | 20 + 20 PartNet chairs | 0.22 → 0.80 / 0.17 → 0.87 | 0.28 → 0.78 / 0.15 → 0.81 | 0.44 → 0.69 / 0.25 → 0.61 | nowhere: global shape changes are copied |
+| Round legs (square → cylinder) | 20 PartNet chairs | 0.42 → 0.69 | 0.45 → 0.61 | 0.49 → 0.52 | below metric resolution (negative control) |
 
-Models build what they see when the unusual part is salient, fall back on the typical object when it is hidden, and "correct" small deviations and damage even when they are in plain view. See [RESULTS.md](RESULTS.md).
+Models build what they see when the unusual part is salient, fall back on the typical object when it is hidden, and "correct" small *local* deviations and damage even when they are in plain view; global changes (a tilted or taller back) are copied almost perfectly. Replication batches on fresh objects reproduce every first-wave number (RESULTS.md §3.6). See [RESULTS.md](RESULTS.md).
 
 ![dose-response](results/shortleg/m6_shortleg_dose.png)
 
