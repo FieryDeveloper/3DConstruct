@@ -29,7 +29,8 @@ nthreads() { ps -u $USER -L --no-headers | wc -l; }
 if [ -z "$RESUME" ]; then
   echo "=== BUILD ($TAG) ==="
   rm -rf data/built/$TAG data/renders/$TAG
-  eval "$PY $BUILD"
+  # no eval: it would brace-expand JSON --params like {"factor":[1,1,0.65]} into separate words
+  $PY $BUILD
   echo "BUILD_SECONDS=$(( $(date +%s) - START ))"
 
   echo "=== CAMERAS ($TAG) ==="
