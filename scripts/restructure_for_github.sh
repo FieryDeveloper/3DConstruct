@@ -93,7 +93,7 @@ for f in baselines/*/install.sh; do bash -n $f || { echo "BASH ERROR $f"; exit 1
 $CS_ENVS/cs-trellis/bin/python -c "import baselines.trellis.run_trellis as m; print('import OK', m.__name__)"
 $CS_ENVS/cs-triposr/bin/python -c "import baselines.triposr.run_triposr as m; print('import OK', m.__name__)"
 $CS_ENVS/cs-hunyuan/bin/python -c "import baselines.hunyuan.run_hunyuan as m; print('import OK', m.__name__)"
-if git grep -nE "Research@123|hf_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}" -- . ':!baselines/*/TripoSR' ':!baselines/*/TRELLIS' ':!baselines/*/Hunyuan3D-2'; then
+if git grep -nE "Research[@_][0-9]+|hf_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}" -- . ':!baselines/*/TripoSR' ':!baselines/*/TRELLIS' ':!baselines/*/Hunyuan3D-2'; then
   echo "SECRET FOUND - aborting"; exit 1
 fi
 git add -A
