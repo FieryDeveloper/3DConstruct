@@ -174,3 +174,43 @@
 | TRELLIS | 0.15 | 0.27 | – | 0.81 | – | 92% / – / 63% | 59% / – / 89% | 0.03 / – |
 | Hunyuan3D-2mini | 0.17 | 0.29 | – | 0.87 | – | 90% / – / 55% | 61% / – / 91% | 0.02 / – |
 
+### table_5leg  (results/table_5leg/m6_summary_table_5leg.json)
+
+| Model | PDRn V | PDRn P | PDRn O | PDRn C | Δ_EU (norm) | Evidence kept V / O / C | Prior fill V / O / C | Seed div. V / O |
+|---|---|---|---|---|---|---|---|---|
+| TripoSR | 0.56 | 0.57 | 0.69 | 0.67 | +0.13 [+0.08, +0.18] | 25% / 1% / 2% | 6% / 7% / 8% | – / – |
+| TRELLIS | 0.41 | 0.48 | 0.78 | 0.81 | +0.37 [+0.27, +0.46] | 65% / 4% / 1% | 38% / 71% / 78% | 0.06 / 0.04 |
+| Hunyuan3D-2mini | 0.35 | 0.32 | 0.84 | 0.84 | +0.49 [+0.43, +0.55] | 89% / 3% / 3% | 54% / 96% / 94% | 0.04 / 0.02 |
+
+### table_3leg  (results/table_3leg/m6_summary_table_3leg.json)
+
+| Model | PDRn V | PDRn P | PDRn O | PDRn C | Δ_EU (norm) | Evidence kept V / O / C | Prior fill V / O / C | Seed div. V / O |
+|---|---|---|---|---|---|---|---|---|
+| TripoSR | 0.27 | 0.33 | 0.36 | 0.42 | +0.07 [+0.02, +0.13] | 11% / 25% / 46% | 15% / 9% / 16% | – / – |
+| TRELLIS | 0.24 | 0.39 | 0.56 | 0.61 | +0.34 [+0.17, +0.48] | 52% / 47% / 52% | 25% / 61% / 68% | 0.04 / 0.03 |
+| Hunyuan3D-2mini | 0.14 | 0.39 | 0.67 | 0.78 | +0.57 [+0.39, +0.72] | 81% / 67% / 57% | 38% / 80% / 89% | 0.03 / 0.03 |
+
+### table_shortleg  (results/table_shortleg/m6_summary_table_shortleg.json)
+
+| Model | PDRn V | PDRn P | PDRn O | PDRn C | Δ_EU (norm) | Evidence kept V / O / C | Prior fill V / O / C | Seed div. V / O |
+|---|---|---|---|---|---|---|---|---|
+| TripoSR | 0.32 | 0.12 | 0.30 | 0.37 | -0.02 [-0.19, +0.10] | 0% / 10% / 2% | 2% / 9% / 12% | – / – |
+| TRELLIS | 0.23 | 0.34 | 0.52 | 0.59 | +0.29 [+0.15, +0.43] | 36% / 59% / 54% | 29% / 57% / 77% | 0.04 / 0.03 |
+| Hunyuan3D-2mini | 0.24 | 0.40 | 0.71 | 0.78 | +0.47 [+0.34, +0.63] | 67% / 51% / 56% | 52% / 86% / 97% | 0.03 / 0.03 |
+
+### mug_nohandle  (results/mug_nohandle/m6_summary_mug_nohandle.json)
+
+| Model | PDRn V | PDRn P | PDRn O | PDRn C | Δ_EU (norm) | Evidence kept V / O / C | Prior fill V / O / C | Seed div. V / O |
+|---|---|---|---|---|---|---|---|---|
+| TripoSR | 0.52 | 0.50 | 0.52 | 0.53 | -0.01 [-0.04, +0.02] | 26% / 25% / 27% | 8% / 7% / 24% | – / – |
+| TRELLIS | 0.24 | 0.32 | 0.29 | 0.81 | +0.05 [-0.03, +0.13] | 67% / 53% / 22% | 19% / 19% / 70% | 0.08 / 0.10 |
+| Hunyuan3D-2mini | 0.12 | 0.13 | 0.12 | 0.84 | +0.00 [-0.02, +0.02] | 82% / 77% / 26% | 14% / 15% / 86% | 0.05 / 0.05 |
+
+### mug_2handle  (results/mug_2handle/m6_summary_mug_2handle.json)
+
+| Model | PDRn V | PDRn P | PDRn O | PDRn C | Δ_EU (norm) | Evidence kept V / O / C | Prior fill V / O / C | Seed div. V / O |
+|---|---|---|---|---|---|---|---|---|
+| TripoSR | 0.67 | 0.69 | 0.69 | 0.68 | +0.02 [-0.00, +0.05] | 24% / 21% / 19% | 40% / 38% / 42% | – / – |
+| TRELLIS | 0.47 | 0.22 | 0.47 | 0.54 | +0.00 [-0.07, +0.07] | 34% / 30% / 18% | 36% / 36% / 36% | 0.12 / 0.11 |
+| Hunyuan3D-2mini | 0.70 | 0.14 | 0.74 | 0.72 | +0.04 [-0.01, +0.10] | 39% / 31% / 28% | 62% / 62% / 32% | 0.04 / 0.05 |
+

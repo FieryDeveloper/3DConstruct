@@ -33,3 +33,9 @@
 | 2026-11-20 | chair_fatleg | 52912 | 2x RTX 6000 Ada | 2 h 01 min | 4.0 | 20 chairs, one leg 2.6× thick |
 | 2026-11-20 | chair_tallback | 52913 | 2x RTX 6000 Ada | 1 h 24 min | 2.8 | 20 chairs, back 1.6× tall |
 | 2026-11-20 | PartNet table/mug extraction | 52915 | CPU | 26 s | 0 | 399 objects unzipped by anno id |
+| 2026-11-20 | table_5leg | 52916 | 2x RTX 6000 Ada | 1 h 49 min | 3.6 | 20 tables, fifth leg |
+| 2026-11-20 | mug_nohandle | 52917 + 53143 | 2x RTX 6000 Ada | 1 h 55 min + 50 min | 5.5 | 20 mugs, handle deleted; first run lost its scoring to the /common quota, resumed |
+| 2026-11-20 | table_3leg, mug_2handle, table_shortleg | 52918–52920 | – | 0 | 0 | failed at start: /common quota exceeded |
+| 2026-11-21 | table_3leg | 53144 | 2x RTX 6000 Ada | 1 h 42 min | 3.4 | 20 tables, one leg deleted |
+| 2026-11-21 | mug_2handle | 53145 | 2x RTX 6000 Ada | 2 h 01 min | 4.0 | 20 mugs, second handle at 180° |
+| 2026-11-21 | table_shortleg | 53146 | 2x RTX 6000 Ada | 1 h 06 min | 2.2 | 12 tables, one leg at 65 % |

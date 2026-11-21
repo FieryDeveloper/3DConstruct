@@ -111,6 +111,16 @@ Jobs 45835/45838/46591/46593/46594/46595 failed with `fork: Resource temporarily
 - `scripts/exp_run.sbatch` gained a `resume` mode (keep build/renders/outputs, generate only what is missing) and a 3-attempt retry per model; `m6_generate.py` already skips existing outputs.
 - GSO scans are closed surfaces but their OBJs duplicate vertices along UV seams, so `trimesh` reported them as open: `build_repair.py` now merges coincident vertices before the watertightness test (20/24 val50 objects usable; 3 have no valid bite in the 3–18 % volume window, 1 is genuinely open).
 
+## 2026-11-21 — Tables and mugs scored; /common quota; V-camera limit for symmetric duplicates
+
+**Results** (RESULTS.md §3.8). Tables reproduce and sharpen the chair findings (five-leg table: O = C, 89 % of the leg kept at V; three-leg table: Δ_EU +0.57, the largest in the dataset). A visibly missing *table* leg is 38 % repaired where a chair leg was 3 %: the prior corrects what reads as damage. The handle-less mug shows no effect at all (PDRn 0.12 at V, P and O) because a cup is a category of its own. Conclusion added to §4: the prior is a category prior.
+
+**Method limit found.** `mug_2handle`: the V camera maximises visibility of the *added* handle, which for a 180° duplicate hides the original one behind the body, so the models see and build a one-handled mug (PDRn 0.70). The P camera sees both handles and gives PDRn 0.14 with 91 % of the new handle kept. Decision: report this set at P; change the camera search to maximise joint visibility of every part involved in the violation before running further duplicate/symmetry families.
+
+**Build pool.** `table_shortleg` stopped at 12 objects: the extracted pool of plain four-leg tables (160) minus the 40 used by the other two table sets minus 19 with missing part meshes was exhausted. More tables need a second extraction pass with a wider selector (allow stretchers).
+
+**Engineering.** Four jobs died silently when the shared home `/common/guam` hit its 100 GB quota (SLURM could not write stdout); ~99 GB of that is unrelated projects. Freed 1.3 GB (git bundles, already-downloaded sample folders) and re-ran; mug_nohandle used `exp_run.sbatch ... resume` so only scoring repeated. Helper sbatch scripts now raise `ulimit -u` like `env/common.sh` does (a staging job had died on the process cap).
+
 ## 2026-11-20 — Dataset expansion: replication batches, five new chair families, tables and mugs
 
 **Goal.** Reach a dataset of well over 150 counterfactual objects with several independent families per bias axis, and check the 12 Nov numbers on fresh objects.

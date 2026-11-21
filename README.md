@@ -9,9 +9,9 @@ Image-to-3D models have seen thousands of four-legged chairs. Show them a chair 
 - 📊 **[RESULTS.md](RESULTS.md)**: what we have run so far and what it means (plain language)
 - 🧾 **[docs/decisions.md](docs/decisions.md)**: every design decision, with numbers
 
-## Headline (nine chair / object families, three models — 20 Nov 2026)
+## Headline (three categories, 20 sets, three models — 21 Nov 2026)
 
-**Dataset so far: 331 counterfactual objects in 15 sets** (260 PartNet chairs in 8 families, 20 procedural pilot chairs, 9 procedural cultural pairs, 42 damaged GSO scans), each with exact part-level ground truth and V/P/O/C renders; every first-wave set has an independent replication batch. Table and mug sets (100 objects) are built and being scored.
+**Dataset: 423 counterfactual objects in 20 sets** (260 PartNet chairs in 8 families, 52 PartNet tables in 3, 40 PartNet mugs in 2, 20 procedural pilot chairs, 9 procedural cultural pairs, 42 damaged GSO scans), each with exact part-level ground truth and V/P/O/C renders; every first-wave set has an independent replication batch.
 
 Normalized PDR: **0 = output copies what the image shows, 1 = output copies the typical object.** "V" = unusual part clearly visible, "C" = the typical object shown from the same camera. Full tables in [results/tables.md](results/tables.md).
 
@@ -26,8 +26,13 @@ Normalized PDR: **0 = output copies what the image shows, 1 = output copies the 
 | One leg 2.6× thick | 20 PartNet chairs | 0.33 → 0.71 | 0.45 → 0.68 | 0.46 → 0.59 | **local proportion**: TRELLIS keeps only half the thick leg |
 | Back tilted 30° / 1.6× taller | 20 + 20 PartNet chairs | 0.22 → 0.80 / 0.17 → 0.87 | 0.28 → 0.78 / 0.15 → 0.81 | 0.44 → 0.69 / 0.25 → 0.61 | nowhere: global shape changes are copied |
 | Round legs (square → cylinder) | 20 PartNet chairs | 0.42 → 0.69 | 0.45 → 0.61 | 0.49 → 0.52 | below metric resolution (negative control) |
+| Table with five legs | 20 PartNet tables | 0.35 → 0.84 | 0.41 → 0.81 | 0.56 → 0.67 | hidden view = canonical table; 89 % of the leg kept when visible |
+| Table with three legs | 20 PartNet tables | 0.14 → 0.78 | 0.24 → 0.61 | 0.27 → 0.42 | **visibly missing table leg** 38 % repaired (chair: 3 %) |
+| Table leg shortened to 65 % | 12 PartNet tables | 0.24 → 0.78 | 0.23 → 0.59 | 0.32 → 0.37 | 52 % of the short leg restored in plain view |
+| Mug without handle | 20 PartNet mugs | 0.12 → 0.84 | 0.24 → 0.81 | 0.52 → 0.53 | nowhere: a cup is its own category, no prior to fight |
+| Mug with two handles | 20 PartNet mugs | 0.14 (P) → 0.72 | 0.22 (P) → 0.54 | 0.69 → 0.68 | read at the partial view: 91 % of the 2nd handle kept |
 
-Models build what they see when the unusual part is salient, fall back on the typical object when it is hidden, and "correct" small *local* deviations and damage even when they are in plain view; global changes (a tilted or taller back) are copied almost perfectly. Replication batches on fresh objects reproduce every first-wave number (RESULTS.md §3.6). See [RESULTS.md](RESULTS.md).
+Models build what they see when the unusual part is salient, fall back on the typical object when it is hidden, and "correct" small *local* deviations and damage even when they are in plain view; global changes (a tilted or taller back) are copied almost perfectly. The prior is a *category* prior: it acts when the counterfactual leaves a familiar category (a three-legged table looks broken and is repaired) and not when it lands in another one (a handle-less mug is a cup). Replication batches on fresh objects reproduce every first-wave number (RESULTS.md §3.6). See [RESULTS.md](RESULTS.md).
 
 ![dose-response](results/shortleg/m6_shortleg_dose.png)
 
