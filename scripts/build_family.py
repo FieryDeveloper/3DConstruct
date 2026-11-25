@@ -9,6 +9,8 @@ Part index defaults to a per-object random pick among parts of --role. Special p
   "sign": "random"   -> flip the sign of angle_deg / offset per object
   "offset_rel": [..] -> offset = offset_rel * part extents (duplicate_part placement="offset")
   "angle_deg": "up"  -> rotate a horizontal part so it points up, about its base (axis chosen per object)
+  "pivot": "top"     -> ceiling centre of the chosen part
+--skip-gates solid   -> record the gate but do not require it (open-shell parts such as lamp shades never voxelize solid)
 For delete_part the evidence region is the cf surface within 4 % of the removed part (the stump), as in the one-arm set.
 Writes data/built/<tag>/<id>/ and configs/subsets/<tag>.txt; ids are partnet_<anno>.
 """
@@ -45,8 +47,10 @@ ap.add_argument("--exclude", default="")
 ap.add_argument("--partnet-root", default="data/raw/partnet/data_v0")
 ap.add_argument("--max-tries", type=int, default=400)
 ap.add_argument("--list-only", default=None, help="write eligible anno ids to this file and exit (for mesh extraction)")
+ap.add_argument("--skip-gates", default="", help='comma list of gates recorded but not required, e.g. "solid" for open-shell parts (lamp shades)')
 args = ap.parse_args()
 params = json.loads(args.params)
+SKIP = set(filter(None, args.skip_gates.split(",")))
 out_root = f"data/built/{args.tag}"
 EXCLUDE = set()
 for f in filter(os.path.exists, args.exclude.split(",")):
@@ -145,6 +149,8 @@ for k, i in enumerate(order[: args.max_tries]):
             p.setdefault("pair", params_pair)
         if p.get("pivot") == "bottom":
             p["pivot"] = _floor_center(cand[idx].mesh).tolist()
+        if p.get("pivot") == "top":  # ceiling centre of the part (a shade flipped about its socket end)
+            p["pivot"] = (_floor_center(cand[idx].mesh) + [0, 0, float(np.ptp(cand[idx].mesh.bounds, axis=0)[2])]).tolist()
         if "offset_rel" in p:  # offset as a multiple of the part's own extents (e.g. [0,0,1.05] = stack on top)
             p["offset"] = (np.asarray(p.pop("offset_rel"), float) * np.ptp(cand[idx].mesh.bounds, axis=0)).tolist()
         if p.get("angle_deg") == "up":  # rotate a horizontal part (spout) to point upward, about its base
@@ -166,6 +172,9 @@ for k, i in enumerate(order[: args.max_tries]):
         if args.op == "delete_part":
             r["violation_face_ids"] = near_faces(r["cf"], sample(cand[idx].mesh, 5000, 0), 0.04)
         g = validate(r)
+        if SKIP:
+            g["skipped_gates"] = sorted(SKIP)
+            g["passed"] = all(g[k] for k in ("manifold", "connected", "no_new_isect", "solid", "nonempty_violation") if k not in SKIP)
     except Exception as e:
         print(f"{oid} BUILD_FAIL {e!r}", flush=True)
         log.append({"id": oid, "error": repr(e)})
