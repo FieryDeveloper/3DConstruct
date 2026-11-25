@@ -1,0 +1,1 @@
+bottle_2neck|scripts/build_family.py --tag bottle_2neck --category Bottle --selector count --require normal_bottle=1,body=1,neck=1,lid=0 --role neck --op duplicate_part --params {"placement":"offset","offset_rel":[1.2,0,0],"sign":"random"} --family cardinality --n 20 --max-tries 1200 --exclude configs/subsets/bottle_neckoff.txt
