@@ -159,6 +159,8 @@ for k, i in enumerate(order[: args.max_tries]):
             sp = sample(cand[idx].mesh, 4000, 0)
             base = sp[cKDTree(sample(rest, 20000, 0)).query(sp)[0].argmin()]
             d = cand[idx].mesh.bounds.mean(0) - base
+            if abs(d[2]) > max(abs(d[0]), abs(d[1])):
+                raise ValueError("part is not horizontal from its joint (e.g. gooseneck spout); skipped")
             if abs(d[1]) >= abs(d[0]):  # part runs along Y: rotate about X
                 p["axis"], p["angle_deg"] = [1, 0, 0], 90.0 * np.sign(d[1])
             else:                       # part runs along X: rotate about Y

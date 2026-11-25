@@ -1,0 +1,1 @@
+faucet_spoutup|scripts/build_family.py --tag faucet_spoutup --category Faucet --selector count --require normal_faucet=1,spout=1 --role spout --op rotate_part --params {"angle_deg":"up"} --family attachment --n 20 --exclude configs/subsets/faucet_2spout.txt
