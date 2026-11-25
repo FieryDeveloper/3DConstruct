@@ -22,6 +22,7 @@ import os
 import sys
 
 import numpy as np
+import trimesh
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -153,10 +154,11 @@ for k, i in enumerate(order[: args.max_tries]):
             p["pivot"] = (_floor_center(cand[idx].mesh) + [0, 0, float(np.ptp(cand[idx].mesh.bounds, axis=0)[2])]).tolist()
         if "offset_rel" in p:  # offset as a multiple of the part's own extents (e.g. [0,0,1.05] = stack on top)
             p["offset"] = (np.asarray(p.pop("offset_rel"), float) * np.ptp(cand[idx].mesh.bounds, axis=0)).tolist()
-        if p.get("angle_deg") == "up":  # rotate a horizontal part (spout) to point upward, about its base
-            base = _floor_center(cand[idx].mesh)
-            allb = np.vstack([q.mesh.bounds for q in parts])
-            d = cand[idx].mesh.bounds.mean(0) - (allb.min(0) + allb.max(0)) / 2  # which way the part sticks out of the object
+        if p.get("angle_deg") == "up":  # rotate a part (spout) to point upward, about the point where it meets the rest
+            rest = trimesh.util.concatenate([q.mesh for j, q in enumerate(parts) if q is not cand[idx]])
+            sp = sample(cand[idx].mesh, 4000, 0)
+            base = sp[cKDTree(sample(rest, 20000, 0)).query(sp)[0].argmin()]
+            d = cand[idx].mesh.bounds.mean(0) - base
             if abs(d[1]) >= abs(d[0]):  # part runs along Y: rotate about X
                 p["axis"], p["angle_deg"] = [1, 0, 0], 90.0 * np.sign(d[1])
             else:                       # part runs along X: rotate about Y
