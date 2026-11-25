@@ -39,3 +39,7 @@
 | 2026-11-21 | table_3leg | 53144 | 2x RTX 6000 Ada | 1 h 42 min | 3.4 | 20 tables, one leg deleted |
 | 2026-11-21 | mug_2handle | 53145 | 2x RTX 6000 Ada | 2 h 01 min | 4.0 | 20 mugs, second handle at 180° |
 | 2026-11-21 | table_shortleg | 53146 | 2x RTX 6000 Ada | 1 h 06 min | 2.2 | 12 tables, one leg at 65 % |
+| 2026-11-25 | sycamore: env build | 5266760 (sycamore, small) | CPU 16 | 29 min | 0 | cs-triposr / cs-hunyuan / cs-trellis built from the install.sh scripts; prebuilt wheels, flash-attn 2.6.3 |
+| 2026-11-25 | sycamore: scoring reproduction | 5266974 (sycamore, small) | CPU 24 | 51 min | 0 | `m6_eval.py --tag mug_nohandle` reproduces the 21 Nov summary exactly |
+| 2026-11-25 | sycamore: GPU verification | 5266978 (sycamore, h100_priority) | 1x H100 | 50 min | 0.8 | imports OK; mug_nohandle seed 0 regenerated: Chamfer vs published meshes 0.006 (TripoSR) / 0.008 (TRELLIS, Hunyuan), 77 pairs each |
+| 2026-11-25 | gpu1: PartNet extraction + copy | 56131, 56134 | CPU | ~2 h | 0 | Scissors/Lamp/Faucet/Bottle meshes (4,894 objects) extracted, data_v0 (67 GB) rsynced to sycamore /work |
