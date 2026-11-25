@@ -26,8 +26,9 @@ ROLE_MAP = {
     "tabletop": "top",
     # Mug
     "handle": "handle", "body": "body",
-    # Lamp (lamp_unit/lamp_head/lamp_cover is the shade), Faucet, Scissors, Bottle
-    "lamp_cover": "shade", "lamp_head": "head", "lamp_pole": "pole",
+    # Lamp (lamp_unit/lamp_head/lamp_cover is the shade), Faucet, Scissors, Bottle.
+    # A node and one of its descendants must not both be mapped: the parent is visited first and claims every leaf mesh.
+    "lamp_cover": "shade", "lamp_pole": "pole",
     "spout": "spout", "frame": "frame",
     "blade": "blade",
     "neck": "neck", "mouth": "mouth",
