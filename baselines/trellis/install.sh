@@ -2,7 +2,7 @@
 # cs-trellis: mirrors TRELLIS setup.sh (--basic --xformers --flash-attn --diffoctreerast --spconv
 # --mipgaussian --kaolin --nvdiffrast) for torch 2.4.0 + cu121, without its GPU-detection gate.
 set -ex
-source /playpen/guam/countershape/env/common.sh
+source "$(cd "$(dirname "$0")/../.." && pwd)/env/common.sh"
 ENV=$CS_ENVS/cs-trellis
 EXT=$CS_ROOT/third_party/trellis_ext
 mkdir -p $EXT

@@ -3,18 +3,16 @@
 #   build -> camera search (V/P/O + canonical control C) -> 3 models x 3 seeds on 2 GPUs -> evaluation.
 #   "resume": keep the existing build/renders/outputs and only generate what is missing, then re-evaluate.
 #SBATCH --job-name=cs_exp
-#SBATCH --partition=a6000
-#SBATCH --nodelist=gpu1
 #SBATCH --gres=gpu:2
 #SBATCH --cpus-per-task=24
 #SBATCH --mem=128G
 #SBATCH --time=10:00:00
-#SBATCH --output=/common/guam/cs_logs/exp_%j.out
+#SBATCH --output=logs/exp_%j.out
 set -eo pipefail
 TAG=$1
 BUILD=$2
 RESUME=${3:-}
-source /playpen/guam/countershape/env/common.sh
+source "$SLURM_SUBMIT_DIR/env/common.sh"  # submit from the repo root (scripts/sbatch_here.sh)
 cd $CS_ROOT
 if [ -f /common/guam/cs_stage/local.bundle ]; then
   git fetch -q /common/guam/cs_stage/local.bundle main:refs/remotes/local/main

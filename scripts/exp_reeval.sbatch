@@ -1,15 +1,13 @@
 #!/bin/bash
 # Re-score the two five-legged-chair sets with the upgraded metrics (normalized PDR, region metrics, diversity).
 #SBATCH --job-name=cs_reeval
-#SBATCH --partition=a6000
-#SBATCH --nodelist=gpu1
 #SBATCH --gres=gpu:0
 #SBATCH --cpus-per-task=24
 #SBATCH --mem=96G
 #SBATCH --time=04:00:00
-#SBATCH --output=/common/guam/cs_logs/reeval_%j.out
+#SBATCH --output=logs/reeval_%j.out
 set -eo pipefail
-source /playpen/guam/countershape/env/common.sh
+source "$SLURM_SUBMIT_DIR/env/common.sh"  # submit from the repo root (scripts/sbatch_here.sh)
 cd $CS_ROOT
 if [ -f /common/guam/cs_stage/local.bundle ]; then
   git fetch -q /common/guam/cs_stage/local.bundle main:refs/remotes/local/main

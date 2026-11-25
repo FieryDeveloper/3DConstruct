@@ -1,6 +1,6 @@
 #!/bin/bash
 set -ex
-source /playpen/guam/countershape/env/common.sh
+source "$(cd "$(dirname "$0")/../.." && pwd)/env/common.sh"
 cd $CS_ROOT && git submodule update --init baselines/triposr/TripoSR
 mkdir -p $CS_ROOT/third_party && cd $CS_ROOT/third_party
 ENV=$CS_ENVS/cs-triposr

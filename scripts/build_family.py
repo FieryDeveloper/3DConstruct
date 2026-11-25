@@ -7,6 +7,8 @@
 Part index defaults to a per-object random pick among parts of --role. Special params handled here:
   "pivot": "bottom"  -> floor centre of the chosen part (hinge at its base)
   "sign": "random"   -> flip the sign of angle_deg / offset per object
+  "offset_rel": [..] -> offset = offset_rel * part extents (duplicate_part placement="offset")
+  "angle_deg": "up"  -> rotate a horizontal part so it points up, about its base (axis chosen per object)
 For delete_part the evidence region is the cf surface within 4 % of the removed part (the stump), as in the one-arm set.
 Writes data/built/<tag>/<id>/ and configs/subsets/<tag>.txt; ids are partnet_<anno>.
 """
@@ -32,7 +34,8 @@ PALETTE = [(0.55, 0.36, 0.22), (0.30, 0.20, 0.13), (0.75, 0.62, 0.45), (0.2, 0.2
 ap = argparse.ArgumentParser()
 ap.add_argument("--tag", required=True)
 ap.add_argument("--category", default="Chair")
-ap.add_argument("--selector", choices=["plain4", "armchair", "table4", "mug", "any"], default="plain4")
+ap.add_argument("--selector", choices=["plain4", "armchair", "table4", "mug", "any", "count"], default="plain4")
+ap.add_argument("--require", default="", help='selector=count: PartNet node counts, e.g. "lamp_cover=1,lamp_head=1"')
 ap.add_argument("--role", required=True)
 ap.add_argument("--op", required=True)
 ap.add_argument("--params", default="{}", help="JSON")
@@ -90,8 +93,19 @@ def is_category(d):
         return False
 
 
+def is_count(d):
+    """--category object whose result.json has exactly k nodes called name, for every name=k in --require."""
+    if not is_category(d):
+        return False
+    try:
+        root = json.load(open(os.path.join(d, "result.json")))[0]
+    except (OSError, ValueError):
+        return False
+    return all(count_role(root, k) == int(v) for k, v in (r.split("=") for r in args.require.split(",") if r))
+
+
 SELECT = {"plain4": is_plain_four_leg_chair, "armchair": is_armchair, "table4": is_plain_four_leg_table,
-          "mug": is_simple_mug, "any": is_category}[args.selector]
+          "mug": is_simple_mug, "any": is_category, "count": is_count}[args.selector]
 
 
 def near_faces(mesh, other_pts, rel):
@@ -131,6 +145,16 @@ for k, i in enumerate(order[: args.max_tries]):
             p.setdefault("pair", params_pair)
         if p.get("pivot") == "bottom":
             p["pivot"] = _floor_center(cand[idx].mesh).tolist()
+        if "offset_rel" in p:  # offset as a multiple of the part's own extents (e.g. [0,0,1.05] = stack on top)
+            p["offset"] = (np.asarray(p.pop("offset_rel"), float) * np.ptp(cand[idx].mesh.bounds, axis=0)).tolist()
+        if p.get("angle_deg") == "up":  # rotate a horizontal part (spout) to point upward, about its base
+            base = _floor_center(cand[idx].mesh)
+            d = cand[idx].mesh.bounds.mean(0) - base
+            if abs(d[1]) >= abs(d[0]):  # part runs along Y: rotate about X
+                p["axis"], p["angle_deg"] = [1, 0, 0], 90.0 * np.sign(d[1])
+            else:                       # part runs along X: rotate about Y
+                p["axis"], p["angle_deg"] = [0, 1, 0], -90.0 * np.sign(d[0])
+            p["pivot"] = base.tolist()
         if p.pop("sign", None) == "random":
             s = float(rng.choice([-1, 1]))
             if "angle_deg" in p:

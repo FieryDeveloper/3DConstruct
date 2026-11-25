@@ -1,7 +1,7 @@
 #!/bin/bash
 # cs-hunyuan: Hunyuan3D-2 shape generation only (hy3dgen.shapegen); texture extensions are not needed for geometry.
 set -ex
-source /playpen/guam/countershape/env/common.sh
+source "$(cd "$(dirname "$0")/../.." && pwd)/env/common.sh"
 ENV=$CS_ENVS/cs-hunyuan
 cd $CS_ROOT && git submodule update --init baselines/hunyuan/Hunyuan3D-2
 cd $CS_ROOT/baselines/hunyuan
