@@ -155,7 +155,8 @@ for k, i in enumerate(order[: args.max_tries]):
             p["offset"] = (np.asarray(p.pop("offset_rel"), float) * np.ptp(cand[idx].mesh.bounds, axis=0)).tolist()
         if p.get("angle_deg") == "up":  # rotate a horizontal part (spout) to point upward, about its base
             base = _floor_center(cand[idx].mesh)
-            d = cand[idx].mesh.bounds.mean(0) - base
+            allb = np.vstack([q.mesh.bounds for q in parts])
+            d = cand[idx].mesh.bounds.mean(0) - (allb.min(0) + allb.max(0)) / 2  # which way the part sticks out of the object
             if abs(d[1]) >= abs(d[0]):  # part runs along Y: rotate about X
                 p["axis"], p["angle_deg"] = [1, 0, 0], 90.0 * np.sign(d[1])
             else:                       # part runs along X: rotate about Y
