@@ -7,6 +7,7 @@ case "$(hostname -s)" in
     export HF_HOME=/work/users/g/u/guam/hf_cache
     export HF_HUB_CACHE=/work/users/g/u/guam/hf_cache/hub
     export U2NET_HOME=/work/users/g/u/guam/hf_cache/u2net/.u2net
+    export TORCH_HOME=/work/users/g/u/guam/hf_cache/torch   # torch.hub cache (TRELLIS loads DINOv2 from it)
     export PIP_CACHE_DIR=/work/users/g/u/guam/pip_cache
     export CONDA_PKGS_DIRS=/work/users/g/u/guam/conda_pkgs
     export TMPDIR=/work/users/g/u/guam/tmp
