@@ -43,6 +43,7 @@
 | 2026-11-25 | sycamore: scoring reproduction | 5266974 (sycamore, small) | CPU 24 | 51 min | 0 | `m6_eval.py --tag mug_nohandle` reproduces the 21 Nov summary exactly |
 | 2026-11-25 | sycamore: GPU verification | 5266978 (sycamore, h100_priority) | 1x H100 | 50 min | 0.8 | imports OK; mug_nohandle seed 0 regenerated: Chamfer vs published meshes 0.006 (TripoSR) / 0.008 (TRELLIS, Hunyuan), 77 pairs each |
 | 2026-11-25 | gpu1: PartNet extraction + copy | 56131, 56134 | CPU | ~2 h | 0 | Scissors/Lamp/Faucet/Bottle meshes (4,894 objects) extracted, data_v0 (67 GB) rsynced to sycamore /work |
+| 2026-11-25 | Metric A re-score | 5266392 (array 0-19) | CPU only, 48 cores/task | see sacct | 0 | scripts/score_region.py, all 20 sets, 10,556 meshes, 0 errors |
 | 2026-11-25 | sycamore: build + cameras, lamps / faucets / eyeglasses | 5267048 (h100_priority) | 1x H100 | 32 min | 0.5 | `build_cams_multi.sbatch configs/sets/wave3_ready.txt`: lamp_2shade, lamp_flipshade, faucet_2spout, faucet_spoutup (first try), eyeglasses_3lens, eyeglasses_1lens; 20 objects each |
 | 2026-11-25 | sycamore: faucet_spoutup rebuilds | 5267284, 5267411 | 1x H100 | 7 + 7 min | 0.2 | pivot/direction fixes for `angle_deg=up`; final list 20 objects, spouts point up |
 | 2026-11-25 | sycamore: bottle sets build + cameras | 5267430, 5267450 | 1x H100 | 3 + 5 min | 0.1 | bottle_neckoff (20); bottle_2neck at 1.0 / 1.2 neck widths failed gates, seated copy (z -0.3) gives 20 |
