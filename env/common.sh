@@ -13,6 +13,7 @@ case "$(hostname -s)" in
     export TMPDIR=/work/users/g/u/guam/tmp
     export CS_BLENDER=/work/users/g/u/guam/tools/blender-3.0.1-linux-x64/blender
     export CS_PARTNET=/work/users/g/u/guam/partnet/data_v0
+    export CS_STAGE=/work/users/g/u/guam/countershape/stage   # exp_run copies figures + summaries here per set
     export TORCH_CUDA_ARCH_LIST="9.0"  # H100 (sm_90)
     source /etc/profile.d/modules.sh 2>/dev/null
     module load anaconda/2025.12-2 >/dev/null 2>&1
@@ -28,6 +29,7 @@ case "$(hostname -s)" in
     export PIP_CACHE_DIR=/playpen/guam/pip_cache
     export CONDA_PKGS_DIRS=/playpen/guam/conda_pkgs
     export TMPDIR=/playpen/guam/tmp
+    export CS_STAGE=/common/guam/cs_logs
     export TORCH_CUDA_ARCH_LIST="8.6;8.9"  # nodes are RTX 6000 Ada (sm_89)
     CONDA_SH=/common/guam/anaconda3/etc/profile.d/conda.sh
     ;;

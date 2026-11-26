@@ -214,3 +214,51 @@
 | TRELLIS | 0.47 | 0.22 | 0.47 | 0.54 | +0.00 [-0.07, +0.07] | 34% / 30% / 18% | 36% / 36% / 36% | 0.12 / 0.11 |
 | Hunyuan3D-2mini | 0.70 | 0.14 | 0.74 | 0.72 | +0.04 [-0.01, +0.10] | 39% / 31% / 28% | 62% / 62% / 32% | 0.04 / 0.05 |
 
+### lamp_2shade  (results/lamp_2shade/m6_summary_lamp_2shade.json)
+
+| Model | PDRn V | PDRn P | PDRn O | PDRn C | Δ_EU (norm) | Evidence kept V / O / C | Prior fill V / O / C | Seed div. V / O |
+|---|---|---|---|---|---|---|---|---|
+| TripoSR | 0.34 | 0.39 | – | 0.63 | – | 58% / – / 37% | 12% / – / 28% | – / – |
+| TRELLIS | 0.34 | 0.44 | – | 0.71 | – | 65% / – / 29% | 43% / – / 79% | 0.06 / – |
+| Hunyuan3D-2mini | 0.21 | 0.33 | – | 0.79 | – | 89% / – / 35% | 38% / – / 72% | 0.02 / – |
+
+### lamp_flipshade  (results/lamp_flipshade/m6_summary_lamp_flipshade.json)
+
+| Model | PDRn V | PDRn P | PDRn O | PDRn C | Δ_EU (norm) | Evidence kept V / O / C | Prior fill V / O / C | Seed div. V / O |
+|---|---|---|---|---|---|---|---|---|
+| TripoSR | 0.36 | 0.38 | – | 0.68 | – | 55% / – / 35% | 29% / – / 65% | – / – |
+| TRELLIS | 0.24 | 0.41 | – | 0.74 | – | 77% / – / 34% | 22% / – / 69% | 0.05 / – |
+| Hunyuan3D-2mini | 0.17 | 0.42 | – | 0.83 | – | 92% / – / 42% | 30% / – / 91% | 0.02 / – |
+
+### faucet_2spout  (results/faucet_2spout/m6_summary_faucet_2spout.json)
+
+| Model | PDRn V | PDRn P | PDRn O | PDRn C | Δ_EU (norm) | Evidence kept V / O / C | Prior fill V / O / C | Seed div. V / O |
+|---|---|---|---|---|---|---|---|---|
+| TripoSR | 0.47 | 0.54 | 0.58 | 0.65 | +0.04 [-0.01, +0.09] | 41% / 26% / 23% | 25% / 11% / 32% | – / – |
+| TRELLIS | 0.33 | 0.35 | 0.39 | 0.58 | +0.06 [+0.03, +0.09] | 49% / 32% / 36% | 8% / 8% / 12% | 0.07 / 0.11 |
+| Hunyuan3D-2mini | 0.24 | 0.33 | 0.62 | 0.80 | +0.31 [+0.19, +0.45] | 78% / 42% / 23% | 34% / 38% / 51% | 0.04 / 0.05 |
+
+### faucet_spoutup  (results/faucet_spoutup/m6_summary_faucet_spoutup.json)
+
+| Model | PDRn V | PDRn P | PDRn O | PDRn C | Δ_EU (norm) | Evidence kept V / O / C | Prior fill V / O / C | Seed div. V / O |
+|---|---|---|---|---|---|---|---|---|
+| TripoSR | 0.34 | 0.32 | 0.43 | 0.65 | +0.07 [-0.00, +0.11] | 55% / 36% / 26% | 17% / 11% / 47% | – / – |
+| TRELLIS | 0.33 | 0.37 | 0.40 | 0.65 | +0.01 [-0.22, +0.18] | 61% / 30% / 30% | 22% / 11% / 58% | 0.10 / 0.10 |
+| Hunyuan3D-2mini | 0.22 | 0.22 | 0.46 | 0.83 | +0.20 [+0.11, +0.29] | 72% / 33% / 31% | 18% / 19% / 86% | 0.04 / 0.05 |
+
+### eyeglasses_3lens  (results/eyeglasses_3lens/m6_summary_eyeglasses_3lens.json)
+
+| Model | PDRn V | PDRn P | PDRn O | PDRn C | Δ_EU (norm) | Evidence kept V / O / C | Prior fill V / O / C | Seed div. V / O |
+|---|---|---|---|---|---|---|---|---|
+| TripoSR | 0.40 | 0.33 | – | 0.49 | – | 52% / – / 35% | 5% / – / 3% | – / – |
+| TRELLIS | 0.13 | 0.21 | – | 0.86 | – | 93% / – / 40% | 21% / – / 79% | 0.02 / – |
+| Hunyuan3D-2mini | 0.11 | 0.86 | – | 0.87 | – | 99% / – / 34% | 31% / – / 75% | 0.01 / – |
+
+### eyeglasses_1lens  (results/eyeglasses_1lens/m6_summary_eyeglasses_1lens.json)
+
+| Model | PDRn V | PDRn P | PDRn O | PDRn C | Δ_EU (norm) | Evidence kept V / O / C | Prior fill V / O / C | Seed div. V / O |
+|---|---|---|---|---|---|---|---|---|
+| TripoSR | 0.49 | 0.52 | 0.62 | 0.62 | +0.16 [+0.16, +0.17] | – / – / – | 20% / 23% / 58% | – / – |
+| TRELLIS | 0.38 | 0.41 | 0.52 | 0.78 | +0.05 [+0.04, +0.05] | – / – / – | 20% / 14% / 77% | 0.08 / 0.18 |
+| Hunyuan3D-2mini | 0.31 | 0.39 | 0.53 | 0.82 | +0.21 [+0.14, +0.28] | – / – / – | 29% / 47% / 93% | 0.04 / 0.03 |
+

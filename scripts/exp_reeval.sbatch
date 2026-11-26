@@ -18,6 +18,6 @@ PY=$CS_ENVS/cs-trellis/bin/python
 START=$(date +%s)
 $PY scripts/m6_eval.py --tag pilot --built data/built/pilot_chair_5leg 2>&1 | grep -v "^  [0-9]"
 $PY scripts/m6_eval.py --tag partnet --built data/built/partnet_chair_5leg 2>&1 | grep -v "^  [0-9]"
-mkdir -p /common/guam/cs_logs/reeval_figs
-cp docs/m6_pdr.png docs/m6_partnet.png data/outputs/m6_summary.json data/outputs/m6_summary_partnet.json /common/guam/cs_logs/reeval_figs/
+F=${CS_STAGE:-$CS_ROOT/stage}/reeval_figs
+mkdir -p $F && cp docs/m6_pdr.png docs/m6_partnet.png data/outputs/m6_summary.json data/outputs/m6_summary_partnet.json $F/ || true
 echo "WALL_SECONDS=$(( $(date +%s) - START ))"

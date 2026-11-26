@@ -1,4 +1,4 @@
-# CounterShape — Results (updated 21 Nov 2026)
+# CounterShape — Results (updated 26 Nov 2026)
 
 **In one sentence:** across five kinds of "atypical" object, the three image-to-3D models we test (TripoSR, TRELLIS, Hunyuan3D-2mini) mostly build what the picture shows when the unusual part is clearly visible and fall back on the typical object when it is hidden — but the prior wins for *small* deviations (a leg shortened by 20 % is half restored), for *damage* on real scans (40–54 % of a visible bite is filled back in), and for a few culturally specific objects (wok, kyusu, molcajete), while a visibly *missing* part is believed (11 % of a removed armrest is put back).
 
@@ -219,6 +219,35 @@ Build notes: `table_shortleg` has 12 objects, not 20, because the pool of plain 
 
 ---
 
+### 3.9 Five new categories: lamps, faucets, eyeglasses (first six sets), bottles and scissors (to follow)
+
+![three-lens eyeglasses](results/eyeglasses_3lens/m6_eyeglasses_3lens.png)
+
+New PartNet categories (table lamps with one shade, faucets with one spout) built with the generic builder, plus procedural eyeglasses (two lenses, bridge, temples). 20 objects per set, run on the sycamore H100 cluster on 26 Nov with the unchanged pipeline. Numbers are normalized PDR (0 = copies the image, 1 = copies the typical object). For several sets no camera can hide the anomaly (a second shade sits on top of the lamp, a third lens widens the frame), so those sets have no O column and are read as V against C.
+
+| Set | Objects (with P / O view) | Hunyuan V → P → O → C | TRELLIS V → P → O → C | TripoSR V → P → O → C | Key region number (Hunyuan) |
+|---|---|---|---|---|---|
+| **Second shade** (`lamp_2shade`) | 20 (6 / 0) | 0.21 → 0.33 → – → 0.79 | 0.34 → 0.44 → – → 0.71 | 0.34 → 0.39 → – → 0.63 | 2nd shade kept: 89 % visible, 72 % partial |
+| **Shade upside down** (`lamp_flipshade`) | 20 (1 / 0) | 0.17 → – → – → 0.83 | 0.24 → – → – → 0.74 | 0.36 → – → – → 0.68 | flipped shade kept 92 %; put back the right way 30 % |
+| **Second spout** (`faucet_2spout`) | 20 (20 / 10) | 0.24 → 0.33 → 0.62 → 0.80 | 0.33 → 0.35 → 0.39 → 0.58 | 0.47 → 0.54 → 0.58 → 0.65 | 2nd spout kept: 78 % visible, 42 % hidden |
+| **Spout pointing up** (`faucet_spoutup`) | 19 scored (17 / 3) | 0.22 → 0.22 → 0.46 → 0.83 | 0.33 → 0.37 → 0.40 → 0.65 | 0.34 → 0.32 → 0.43 → 0.65 | raised spout kept 72 % visible; normal spout rebuilt 18 % visible, 86 % canonical |
+| **Three lenses** (`eyeglasses_3lens`) | 20 (1 / 0) | 0.11 → – → – → 0.87 | 0.13 → – → – → 0.86 | 0.40 → – → – → 0.49 | 3rd lens kept: 99 % (TRELLIS 93 %) |
+| **One lens missing** (`eyeglasses_1lens`) | 20 (20 / 2) | 0.31 → 0.39 → 0.53 → 0.82 | 0.38 → 0.41 → 0.52 → 0.78 | 0.49 → 0.52 → 0.62 → 0.62 | missing lens put back: 29 % visible, 47 % hidden (n = 2), 93 % canonical |
+
+P and O columns with fewer than 5 objects are omitted or marked; the single-object P values in the JSON (`lamp_flipshade`, `eyeglasses_3lens`) are not reported.
+
+What it says:
+
+1. **An added part that is in the picture is built, in every new category.** The second shade (89 %), the second spout (78 %) and the third lens (99 %) are kept when visible, and normalized PDR under V sits at 0.11–0.24 for Hunyuan. The procedural eyeglasses are the cleanest case in the whole dataset: both TRELLIS and Hunyuan copy the three-lens frame almost exactly (PDRn 0.11–0.13) and copy the two-lens frame equally exactly when shown it (0.86–0.87).
+2. **Hidden, the prior returns, with the same model ordering as for chairs and tables.** Where an O view exists (10 two-spout faucets) Hunyuan moves from 0.24 to 0.62 and keeps only 42 % of the hidden spout; TRELLIS barely moves (0.33 → 0.39). Hunyuan's evidence-use gap on this set (+0.31) is of the size seen for five-legged chairs.
+3. **Orientation anomalies are copied, not corrected.** A shade mounted upside down or a spout bent upward is reproduced from the image (PDRn 0.17 / 0.22, the flipped shade kept 92 %), and the "right" orientation is restored only when the part is out of view or the canonical object is shown. The category prior does not override a clearly visible pose.
+4. **A missing lens is partly repaired.** 29 % of the removed lens is put back under V (Hunyuan), 47 % for the two objects where it is hidden, 93 % when the two-lens frame is shown. That is between the handle-less mug (14 %, a cup is a normal object) and the three-legged table (38 %, a broken object): glasses with one lens read as broken, and breakage is what the prior corrects (cf. 3.5, 3.8). Evidence recall is undefined for pure removals (there is no counterfactual-only surface), so prior fill is the number to read for this set.
+5. **TripoSR fails on thin structures regardless of condition.** On eyeglasses its canonical score is only 0.49 and prior fill 3–6 %: it does not reproduce the wire frame in either direction, so its V/C gap says little. On lamps and faucets it behaves as before (V ≈ P, modest rise under C).
+
+Build notes: lamp shades are open shells, so the manifold/solid gates were recorded but not required for the lamp sets; the second shade stands on the first (touching, not floating) because a floating copy failed the connectivity gate. `faucet_spoutup` rotates the spout about its contact point with the body and skips parts that already rise from their joint (goosenecks), and one of its 20 objects produced no scored output. `eyeglasses_*` are procedural (round / oval / rectangular rims, randomized bridge and temples, uniform colour), so as for the cultural objects the comparison is geometry only. The four remaining sets of this wave (`bottle_2neck`, `bottle_neckoff`, `scissors_3blade`, `scissors_longblade`) are built and queued; they will be added here when scored.
+
+---
+
 ## 4. Cross-axis reading
 
 | | Visible → copied? | Hidden → prior? | Where the prior wins |
@@ -249,7 +278,7 @@ Five consistent patterns (the replication batches, the five new chair families a
 ## 5. Caveats
 
 - **Sample sizes per set are 15–40 objects.** Every first-wave set now has an independent second batch (3.6) that reproduces it; per-model differences within a set are still often not separable.
-- **Chairs dominate.** 12 of the 20 sets (280 of 423 objects) are chairs; tables (52) and mugs (40) were added on 21 Nov, other PartNet categories (lamps, beds, storage) are a builder flag away.
+- **Chairs dominate, less than before.** 12 of the 26 scored sets (280 of 543 objects) are chairs; tables (52) and mugs (40) were added on 21 Nov, lamps (40), faucets (40) and eyeglasses (40) on 26 Nov (3.9), bottles and scissors (80) are built and queued.
 - **The V camera is defined on the added part, not on the violated relation.** For a symmetric duplicate (two handles 180° apart) the best view of the new part hides the old one; `mug_2handle` must be read at P. Fix: maximise joint visibility of every part that defines the violation.
 - **Procedural cultural objects.** They are built from primitives with a uniform colour, so "faithful" there means geometry only; texture cues that signal culture are absent.
 - **Normalized PDR is undefined when the two references coincide** (the 10 % shortening). Region metrics (evidence kept / prior fill) remain well-defined and are the more interpretable numbers.
@@ -270,7 +299,7 @@ Five consistent patterns (the replication batches, the five new chair families a
 
 ## Where things are
 
-- Figures and summaries per set: `results/reeval/` (five-leg, re-scored), `results/shortleg/`, `results/onearm/`, `results/cultural_vo/`, `results/repair/`, the batch-B replications `results/{fiveleg,shortleg,onearm,repair}_b/`, the new families `results/chair_{3leg,fatleg,cylleg,backtilt,tallback}/`, and the table / mug sets `results/{table_5leg,table_3leg,table_shortleg,mug_nohandle,mug_2handle}/`, each with a few V/O/C renders and seed-0 meshes under `samples/`.
+- Figures and summaries per set: `results/reeval/` (five-leg, re-scored), `results/shortleg/`, `results/onearm/`, `results/cultural_vo/`, `results/repair/`, the batch-B replications `results/{fiveleg,shortleg,onearm,repair}_b/`, the new families `results/chair_{3leg,fatleg,cylleg,backtilt,tallback}/`, the table / mug sets `results/{table_5leg,table_3leg,table_shortleg,mug_nohandle,mug_2handle}/`, and the new categories `results/{lamp_2shade,lamp_flipshade,faucet_2spout,faucet_spoutup,eyeglasses_3lens,eyeglasses_1lens}/`, each with a few V/O/C renders and seed-0 meshes under `samples/`.
 - Built counterfactual objects (meshes, part masks, V/P/O/C renders): `data/built/<tag>/<id>/` and `data/renders/<tag>/` on the cluster and on sycamore (`/work/users/g/u/guam/countershape`); open any `.glb`/`.obj` in VS Code with the 3D Viewer extension.
 - `results/tables.md`: every table in this file, regenerated from the JSON.
 - Code: `scripts/exp_run.sbatch <tag> "<build command>"` runs build → camera search → generation → scoring for any set; `scripts/build_violations.py`, `scripts/build_cultural_vo.py`, `scripts/build_repair.py`, `scripts/build_family.py` (any PartNet category / part / operation) make the sets; `src/metrics/pdr.py` defines the metrics.

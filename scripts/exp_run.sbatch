@@ -69,8 +69,8 @@ echo "GEN_SECONDS=$(( $(date +%s) - START )) FAIL=$FAIL"
 
 echo "=== EVAL ($TAG) ==="
 $PY scripts/m6_eval.py --tag $TAG --built data/built/$TAG 2>&1 | grep -v "^  [0-9]"
-F=/common/guam/cs_logs/${TAG}_figs
-mkdir -p $F
+F=${CS_STAGE:-$CS_ROOT/stage}/${TAG}_figs
+mkdir -p $F || exit 0   # staging copy is a convenience; never fail the job over it
 cp docs/m5_V_vs_O_$TAG.png docs/m6_$TAG.png data/outputs/m6_summary_$TAG.json data/renders/$TAG/_camera_table.json $F/ 2>/dev/null || true
 cp docs/m6_${TAG}_dose.png $F/ 2>/dev/null || true
 # a few V / O / C renders and seed-0 outputs for viewing
