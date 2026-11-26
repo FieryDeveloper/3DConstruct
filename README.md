@@ -9,9 +9,9 @@ Image-to-3D models have seen thousands of four-legged chairs. Show them a chair 
 - 📊 **[RESULTS.md](RESULTS.md)**: what we have run so far and what it means (plain language)
 - 🧾 **[docs/decisions.md](docs/decisions.md)**: every design decision, with numbers
 
-## Headline (six categories, 26 sets, three models — 26 Nov 2026)
+## Headline (seven categories, 27 sets, three models — 26 Nov 2026)
 
-**Dataset: 543 scored counterfactual objects in 26 sets, 623 built in 30** (260 PartNet chairs in 8 families, 52 PartNet tables in 3, 40 PartNet mugs in 2, 40 PartNet lamps in 2, 40 PartNet faucets in 2, 40 procedural eyeglasses in 2, 20 procedural pilot chairs, 9 procedural cultural pairs, 42 damaged GSO scans; 40 PartNet bottles and 40 scissors in 4 sets are built and queued for scoring), each with exact part-level ground truth and V/P/O/C renders; every first-wave set has an independent replication batch.
+**Dataset: 563 scored counterfactual objects in 27 sets, 623 built in 30** (260 PartNet chairs in 8 families, 52 PartNet tables in 3, 40 PartNet mugs in 2, 40 PartNet lamps in 2, 40 PartNet faucets in 2, 40 procedural eyeglasses in 2, 20 PartNet bottles in 1, 20 procedural pilot chairs, 9 procedural cultural pairs, 42 damaged GSO scans; a second bottle set and 40 scissors in 3 sets are built and queued for scoring), each with exact part-level ground truth and V/P/O/C renders; every first-wave set has an independent replication batch.
 
 Normalized PDR: **0 = output copies what the image shows, 1 = output copies the typical object.** "V" = unusual part clearly visible, "C" = the typical object shown from the same camera. Full tables in [results/tables.md](results/tables.md).
 

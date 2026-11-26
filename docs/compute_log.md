@@ -54,3 +54,4 @@
 | 2026-11-26 | faucet_spoutup | 5267320 (sycamore) | 2x H100 | 1 h 23 min | 2.8 | 20 faucets (19 scored), spout rotated to point up; O for 3, P for 17 |
 | 2026-11-26 | eyeglasses_3lens | 5267321 (sycamore) | 2x H100 | 57 min | 1.9 | 20 procedural frames with a third lens; no O camera |
 | 2026-11-26 | eyeglasses_1lens | 5267322 (sycamore) | 2x H100 | 1 h 26 min | 2.9 | 20 procedural frames with one lens removed; O for 2 |
+| 2026-11-26 | bottle_neckoff | 5267432 (sycamore) | 2x H100 | 1 h 05 min | 2.2 | 20 lidless bottles (19 scored), neck moved 0.8 neck-widths off-centre; P for 15, O for 1 |
