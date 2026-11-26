@@ -30,7 +30,7 @@ ROLE_MAP = {
     # A node and one of its descendants must not both be mapped: the parent is visited first and claims every leaf mesh.
     "lamp_cover": "shade", "lamp_pole": "pole",
     "spout": "spout", "frame": "frame",
-    "blade": "blade",
+    "blade": "blade", "screw": "screw",
     "neck": "neck", "mouth": "mouth",
 }
 

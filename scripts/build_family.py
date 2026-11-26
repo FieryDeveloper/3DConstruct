@@ -10,6 +10,7 @@ Part index defaults to a per-object random pick among parts of --role. Special p
   "offset_rel": [..] -> offset = offset_rel * part extents (duplicate_part placement="offset")
   "angle_deg": "up"  -> rotate a horizontal part so it points up, about its base (axis chosen per object)
   "pivot": "top"     -> ceiling centre of the chosen part
+  "anchor": "joint"  -> scale_part anchor at the part's contact point with the rest of the object
 --skip-gates solid   -> record the gate but do not require it (open-shell parts such as lamp shades never voxelize solid)
 For delete_part the evidence region is the cf surface within 4 % of the removed part (the stump), as in the one-arm set.
 Writes data/built/<tag>/<id>/ and configs/subsets/<tag>.txt; ids are partnet_<anno>.
@@ -154,6 +155,10 @@ for k, i in enumerate(order[: args.max_tries]):
             p["pivot"] = (_floor_center(cand[idx].mesh) + [0, 0, float(np.ptp(cand[idx].mesh.bounds, axis=0)[2])]).tolist()
         if "offset_rel" in p:  # offset as a multiple of the part's own extents (e.g. [0,0,1.05] = stack on top)
             p["offset"] = (np.asarray(p.pop("offset_rel"), float) * np.ptp(cand[idx].mesh.bounds, axis=0)).tolist()
+        if p.get("anchor") == "joint":  # scale about the point where the part meets the rest of the object
+            rest = trimesh.util.concatenate([q.mesh for q in parts if q is not cand[idx]])
+            sp = sample(cand[idx].mesh, 4000, 0)
+            p["anchor"] = sp[cKDTree(sample(rest, 20000, 0)).query(sp)[0].argmin()].tolist()
         if p.get("angle_deg") == "up":  # rotate a part (spout) to point upward, about the point where it meets the rest
             rest = trimesh.util.concatenate([q.mesh for j, q in enumerate(parts) if q is not cand[idx]])
             sp = sample(cand[idx].mesh, 4000, 0)

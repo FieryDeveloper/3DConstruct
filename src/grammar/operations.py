@@ -99,6 +99,8 @@ def scale_part(assembly, role, factor, index=0, anchor="floor_center"):
         p = _floor_center(m)
     elif anchor == "top_center":
         p = _floor_center(m) + np.array([0, 0, np.ptp(m.bounds, axis=0)[2]])
+    elif isinstance(anchor, (list, tuple, np.ndarray)):  # explicit anchor point (e.g. a blade's pivot end)
+        p = np.asarray(anchor, float)
     else:
         p = m.bounds.mean(0)
     T = np.eye(4)
