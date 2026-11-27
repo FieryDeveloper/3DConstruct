@@ -56,3 +56,5 @@
 | 2026-11-26 | eyeglasses_1lens | 5267322 (sycamore) | 2x H100 | 1 h 26 min | 2.9 | 20 procedural frames with one lens removed; O for 2 |
 | 2026-11-26 | bottle_neckoff | 5267432 (sycamore) | 2x H100 | 1 h 05 min | 2.2 | 20 lidless bottles (19 scored), neck moved 0.8 neck-widths off-centre; P for 15, O for 1 |
 | 2026-11-26 | bottle_2neck | 5267578 (sycamore) | 2x H100 | 1 h 26 min | 2.9 | 20 bottles, second neck beside the first; all 20 have V/P/O/C |
+| 2026-11-26 | scissors_3blade | 5267581 (sycamore) | 2x H100 | 59 min | 2.0 | 20 scissors (19 scored), third blade fanned 30 deg about the screw; O for 1 |
+| 2026-11-26 | scissors_longblade | 5267582 (sycamore) | 2x H100 | 1 h 01 min | 2.0 | 20 scissors, one blade scaled 1.6x from the screw; O for 1 |

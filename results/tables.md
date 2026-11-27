@@ -278,3 +278,19 @@
 | TRELLIS | 0.34 | 0.53 | 0.68 | 0.82 | +0.33 [+0.25, +0.42] | 73% / 11% / 4% | 1% / 11% / 79% | 0.10 / 0.06 |
 | Hunyuan3D-2mini | 0.19 | 0.51 | 0.80 | 0.85 | +0.62 [+0.54, +0.70] | 93% / 8% / 4% | 4% / 72% / 91% | 0.03 / 0.02 |
 
+### scissors_3blade  (results/scissors_3blade/m6_summary_scissors_3blade.json)
+
+| Model | PDRn V | PDRn P | PDRn O | PDRn C | Δ_EU (norm) | Evidence kept V / O / C | Prior fill V / O / C | Seed div. V / O |
+|---|---|---|---|---|---|---|---|---|
+| TripoSR | 0.46 | 0.48 | 0.53 | 0.56 | +0.08 [+0.08, +0.08] | 56% / 52% / 29% | – / – / – | – / – |
+| TRELLIS | 0.44 | 0.44 | 0.50 | 0.57 | +0.07 [+0.07, +0.07] | 64% / 24% / 29% | – / – / – | 0.04 / 0.01 |
+| Hunyuan3D-2mini | 0.41 | 0.44 | 0.50 | 0.61 | +0.07 [+0.07, +0.07] | 85% / 44% / 34% | – / – / – | 0.03 / 0.03 |
+
+### scissors_longblade  (results/scissors_longblade/m6_summary_scissors_longblade.json)
+
+| Model | PDRn V | PDRn P | PDRn O | PDRn C | Δ_EU (norm) | Evidence kept V / O / C | Prior fill V / O / C | Seed div. V / O |
+|---|---|---|---|---|---|---|---|---|
+| TripoSR | 0.49 | 0.48 | 0.54 | 0.59 | +0.08 [+0.08, +0.08] | 83% / 0% / 62% | 62% / – / 53% | – / – |
+| TRELLIS | 0.33 | 0.39 | 0.42 | 0.49 | -0.12 [-0.12, -0.12] | 82% / 100% / 72% | 48% / – / 63% | 0.03 / 0.02 |
+| Hunyuan3D-2mini | 0.46 | 0.53 | 0.58 | 0.70 | +0.08 [+0.08, +0.08] | 90% / 65% / 73% | 76% / – / 92% | 0.02 / 0.02 |
+

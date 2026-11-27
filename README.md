@@ -9,9 +9,9 @@ Image-to-3D models have seen thousands of four-legged chairs. Show them a chair 
 - 📊 **[RESULTS.md](RESULTS.md)**: what we have run so far and what it means (plain language)
 - 🧾 **[docs/decisions.md](docs/decisions.md)**: every design decision, with numbers
 
-## Headline (seven categories, 28 sets, three models — 26 Nov 2026)
+## Headline (eight categories, 30 sets, three models — 26 Nov 2026)
 
-**Dataset: 583 scored counterfactual objects in 28 sets, 623 built in 30** (260 PartNet chairs in 8 families, 52 PartNet tables in 3, 40 PartNet mugs in 2, 40 PartNet lamps in 2, 40 PartNet faucets in 2, 40 procedural eyeglasses in 2, 40 PartNet bottles in 2, 20 procedural pilot chairs, 9 procedural cultural pairs, 42 damaged GSO scans; 40 scissors in 2 sets are built and running), each with exact part-level ground truth and V/P/O/C renders; every first-wave set has an independent replication batch.
+**Dataset: 623 counterfactual objects in 30 sets** (260 PartNet chairs in 8 families, 52 PartNet tables in 3, 40 PartNet mugs in 2, 40 PartNet lamps in 2, 40 PartNet faucets in 2, 40 procedural eyeglasses in 2, 40 PartNet bottles in 2, 40 PartNet scissors in 2, 20 procedural pilot chairs, 9 procedural cultural pairs, 42 damaged GSO scans), each with exact part-level ground truth and V/P/O/C renders; every first-wave set has an independent replication batch.
 
 Normalized PDR: **0 = output copies what the image shows, 1 = output copies the typical object.** "V" = unusual part clearly visible, "C" = the typical object shown from the same camera. Full tables in [results/tables.md](results/tables.md).
 
@@ -34,6 +34,7 @@ Normalized PDR: **0 = output copies what the image shows, 1 = output copies the 
 | Lamp with a second shade / shade upside down | 20 + 20 PartNet lamps | 0.21 → 0.79 / 0.17 → 0.83 | 0.34 → 0.71 / 0.24 → 0.74 | 0.34 → 0.63 / 0.36 → 0.68 | nowhere when visible: 2nd shade kept 89 %, flipped shade kept 92 % (no hidden view exists) |
 | Faucet with a second spout / spout pointing up | 20 + 20 PartNet faucets | 0.24 → 0.80 / 0.22 → 0.83 | 0.33 → 0.58 / 0.33 → 0.65 | 0.47 → 0.65 / 0.34 → 0.65 | hidden view: 2nd spout kept 78 % visible, 42 % hidden (Hunyuan 0.24 → 0.62) |
 | Bottle with a second neck / neck off-centre | 20 + 20 PartNet bottles | 0.19 → 0.85 / 0.32 → 0.84 | 0.34 → 0.82 / 0.40 → 0.79 | 0.42 → 0.81 / 0.40 → 0.77 | **sharpest hidden-view result**: 2nd neck kept 93 % visible, 8 % hidden (Hunyuan 0.19 → 0.80); off-centre neck re-centred from an oblique view (86 %) |
+| Scissors with a third blade / one blade 1.6× longer | 20 + 20 PartNet scissors | 0.41 → 0.61 / 0.46 → 0.70 | 0.44 → 0.57 / 0.33 → 0.49 | 0.46 → 0.56 / 0.49 → 0.59 | below metric resolution (thin coplanar blades, small in frame); visible anomaly copied (3rd blade kept 85 %) |
 | Eyeglasses with three lenses / one lens missing | 20 + 20 procedural frames | 0.11 → 0.87 / 0.31 → 0.82 | 0.13 → 0.86 / 0.38 → 0.78 | 0.40 → 0.49 / 0.49 → 0.62 | 3rd lens kept 99 %; **missing lens 29 % rebuilt in plain view** (broken-object repair); TripoSR cannot build wire frames at all |
 
 Models build what they see when the unusual part is salient, fall back on the typical object when it is hidden, and "correct" small *local* deviations and damage even when they are in plain view; global changes (a tilted or taller back) are copied almost perfectly. The prior is a *category* prior: it acts when the counterfactual leaves a familiar category (a three-legged table looks broken and is repaired) and not when it lands in another one (a handle-less mug is a cup). Replication batches on fresh objects reproduce every first-wave number (RESULTS.md §3.6). See [RESULTS.md](RESULTS.md).
