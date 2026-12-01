@@ -13,6 +13,8 @@ Image-to-3D models have seen thousands of four-legged chairs. Show them a chair 
 
 **Dataset: 623 counterfactual objects in 30 sets** (260 PartNet chairs in 8 families, 52 PartNet tables in 3, 40 PartNet mugs in 2, 40 PartNet lamps in 2, 40 PartNet faucets in 2, 40 procedural eyeglasses in 2, 40 PartNet bottles in 2, 40 PartNet scissors in 2, 20 procedural pilot chairs, 9 procedural cultural pairs, 42 damaged GSO scans), each with exact part-level ground truth and V/P/O/C renders; every first-wave set has an independent replication batch.
 
+> **29 Nov:** a calibrated score on the edited part only (v2) is proposed to replace this table; it confirms the overall pattern but not every number below (e.g. the visibly missing table leg is 0 to 7 % repaired, not 38 %). See [results/region2/headline.md](results/region2/headline.md) and the update at the top of [RESULTS.md](RESULTS.md).
+
 Normalized PDR: **0 = output copies what the image shows, 1 = output copies the typical object.** "V" = unusual part clearly visible, "C" = the typical object shown from the same camera. Full tables in [results/tables.md](results/tables.md).
 
 | Axis | Set | Hunyuan3D-2mini V → C | TRELLIS V → C | TripoSR V → C | Where the prior wins |

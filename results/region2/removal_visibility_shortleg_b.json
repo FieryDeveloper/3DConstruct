@@ -1,0 +1,569 @@
+[
+ {
+  "id": "partnet_2281_m10",
+  "cam": "V",
+  "vf_search": 0.9594474153297683,
+  "vis_canon": 0.5441176470588235,
+  "vis_space": 0.9705882352941176
+ },
+ {
+  "id": "partnet_2281_m10",
+  "cam": "P",
+  "vf_search": 0.4900054024851432,
+  "vis_canon": 0.35294117647058826,
+  "vis_space": 0.5882352941176471
+ },
+ {
+  "id": "partnet_2281_m10",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.2608695652173913,
+  "vis_space": 0.3188405797101449
+ },
+ {
+  "id": "partnet_2281_m20",
+  "cam": "V",
+  "vf_search": 0.9537494387067804,
+  "vis_canon": 0.6712328767123288,
+  "vis_space": 0.9863013698630136
+ },
+ {
+  "id": "partnet_2281_m20",
+  "cam": "P",
+  "vf_search": 0.4551912568306011,
+  "vis_canon": 0.37254901960784315,
+  "vis_space": 0.5620915032679739
+ },
+ {
+  "id": "partnet_2281_m20",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.14666666666666667,
+  "vis_space": 0.17333333333333334
+ },
+ {
+  "id": "partnet_2281_m35",
+  "cam": "V",
+  "vf_search": 0.9444945848375451,
+  "vis_canon": 0.6531365313653137,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_2281_m35",
+  "cam": "P",
+  "vf_search": 0.40807651434643993,
+  "vis_canon": 0.4307116104868914,
+  "vis_space": 0.5917602996254682
+ },
+ {
+  "id": "partnet_2281_m35",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.6911196911196911,
+  "vis_space": 0.9884169884169884
+ },
+ {
+  "id": "partnet_2281_m50",
+  "cam": "V",
+  "vf_search": 0.9209932279909706,
+  "vis_canon": 0.6709511568123393,
+  "vis_space": 0.9948586118251928
+ },
+ {
+  "id": "partnet_2281_m50",
+  "cam": "P",
+  "vf_search": 0.3607068607068607,
+  "vis_canon": 0.43376623376623374,
+  "vis_space": 0.5922077922077922
+ },
+ {
+  "id": "partnet_2281_m50",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.5380434782608695,
+  "vis_space": 0.720108695652174
+ },
+ {
+  "id": "partnet_2870_m20",
+  "cam": "V",
+  "vf_search": 0.9693019343986543,
+  "vis_canon": 0.5631067961165048,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_2870_m20",
+  "cam": "P",
+  "vf_search": 0.5136088709677419,
+  "vis_canon": 0.6893203883495146,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_2870_m20",
+  "cam": "O",
+  "vf_search": 0.022127659574468085,
+  "vis_canon": 0.6407766990291263,
+  "vis_space": 0.9223300970873787
+ },
+ {
+  "id": "partnet_2870_m35",
+  "cam": "V",
+  "vf_search": 0.9515381373788453,
+  "vis_canon": 0.5980861244019139,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_2870_m35",
+  "cam": "P",
+  "vf_search": 0.4111600587371512,
+  "vis_canon": 0.6556603773584906,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_2870_m35",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.42857142857142855,
+  "vis_space": 0.5812807881773399
+ },
+ {
+  "id": "partnet_2870_m50",
+  "cam": "V",
+  "vf_search": 0.9409300377042312,
+  "vis_canon": 0.6049382716049383,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_2870_m50",
+  "cam": "P",
+  "vf_search": 0.42841937200638636,
+  "vis_canon": 0.6635802469135802,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_2870_m50",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.6476190476190476,
+  "vis_space": 0.9301587301587302
+ },
+ {
+  "id": "partnet_36128_m35",
+  "cam": "V",
+  "vf_search": 0.9444444444444444,
+  "vis_canon": 0.56,
+  "vis_space": 0.9866666666666667
+ },
+ {
+  "id": "partnet_36128_m35",
+  "cam": "P",
+  "vf_search": 0.4343083787803669,
+  "vis_canon": 0.631578947368421,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_36128_m35",
+  "cam": "O",
+  "vf_search": 0.009129213483146067,
+  "vis_canon": 0.2236842105263158,
+  "vis_space": 0.5921052631578947
+ },
+ {
+  "id": "partnet_36128_m50",
+  "cam": "V",
+  "vf_search": 0.9234624145785877,
+  "vis_canon": 0.5181818181818182,
+  "vis_space": 0.9727272727272728
+ },
+ {
+  "id": "partnet_36128_m50",
+  "cam": "P",
+  "vf_search": 0.4175475687103594,
+  "vis_canon": 0.5963302752293578,
+  "vis_space": 0.8348623853211009
+ },
+ {
+  "id": "partnet_36128_m50",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.1891891891891892,
+  "vis_space": 0.4774774774774775
+ },
+ {
+  "id": "partnet_36185_m20",
+  "cam": "V",
+  "vf_search": 0.932008830022075,
+  "vis_canon": 0.7247706422018348,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_36185_m20",
+  "cam": "P",
+  "vf_search": 0.38636363636363635,
+  "vis_canon": 0.7027027027027027,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_36185_m20",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.6785714285714286,
+  "vis_space": 0.8392857142857143
+ },
+ {
+  "id": "partnet_36185_m35",
+  "cam": "V",
+  "vf_search": 0.915269596737653,
+  "vis_canon": 0.74,
+  "vis_space": 0.995
+ },
+ {
+  "id": "partnet_36185_m35",
+  "cam": "P",
+  "vf_search": 0.4634644864588656,
+  "vis_canon": 0.6261261261261262,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_36185_m35",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.38349514563106796,
+  "vis_space": 0.470873786407767
+ },
+ {
+  "id": "partnet_36185_m50",
+  "cam": "V",
+  "vf_search": 0.8921484037963762,
+  "vis_canon": 0.7142857142857143,
+  "vis_space": 0.9966777408637874
+ },
+ {
+  "id": "partnet_36185_m50",
+  "cam": "P",
+  "vf_search": 0.39931906614785995,
+  "vis_canon": 0.598159509202454,
+  "vis_space": 0.9202453987730062
+ },
+ {
+  "id": "partnet_36185_m50",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.25732899022801303,
+  "vis_space": 0.31596091205211724
+ },
+ {
+  "id": "partnet_36468_m20",
+  "cam": "V",
+  "vf_search": 0.9072681704260651,
+  "vis_canon": 0.8979591836734694,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_36468_m20",
+  "cam": "P",
+  "vf_search": 0.5041580041580042,
+  "vis_canon": 0.6538461538461539,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_36468_m20",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.0,
+  "vis_space": 0.0
+ },
+ {
+  "id": "partnet_36468_m35",
+  "cam": "V",
+  "vf_search": 0.8794734677087618,
+  "vis_canon": 0.7478260869565218,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_36468_m35",
+  "cam": "P",
+  "vf_search": 0.4355329949238579,
+  "vis_canon": 0.6220472440944882,
+  "vis_space": 0.9921259842519685
+ },
+ {
+  "id": "partnet_36468_m35",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.0,
+  "vis_space": 0.0
+ },
+ {
+  "id": "partnet_36468_m50",
+  "cam": "V",
+  "vf_search": 0.8372463191404695,
+  "vis_canon": 0.702247191011236,
+  "vis_space": 0.9943820224719101
+ },
+ {
+  "id": "partnet_36468_m50",
+  "cam": "P",
+  "vf_search": 0.5749055812001679,
+  "vis_canon": 0.6197916666666666,
+  "vis_space": 0.9947916666666666
+ },
+ {
+  "id": "partnet_36468_m50",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.0,
+  "vis_space": 0.0
+ },
+ {
+  "id": "partnet_36732_m10",
+  "cam": "V",
+  "vf_search": 0.9816474605207,
+  "vis_canon": 0.5081967213114754,
+  "vis_space": 0.9508196721311475
+ },
+ {
+  "id": "partnet_36732_m10",
+  "cam": "P",
+  "vf_search": 0.4632252169940612,
+  "vis_canon": 0.7547169811320755,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_36732_m10",
+  "cam": "O",
+  "vf_search": 0.018833256775378962,
+  "vis_canon": 0.6964285714285714,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_36732_m20",
+  "cam": "V",
+  "vf_search": 0.978978978978979,
+  "vis_canon": 0.5785714285714286,
+  "vis_space": 0.9857142857142858
+ },
+ {
+  "id": "partnet_36732_m20",
+  "cam": "P",
+  "vf_search": 0.38911940986629784,
+  "vis_canon": 0.7786259541984732,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_36732_m20",
+  "cam": "O",
+  "vf_search": 0.018527095877721167,
+  "vis_canon": 0.5447761194029851,
+  "vis_space": 0.7164179104477612
+ },
+ {
+  "id": "partnet_36732_m35",
+  "cam": "V",
+  "vf_search": 0.970727507533362,
+  "vis_canon": 0.6984126984126984,
+  "vis_space": 0.9920634920634921
+ },
+ {
+  "id": "partnet_36732_m35",
+  "cam": "P",
+  "vf_search": 0.5086505190311419,
+  "vis_canon": 0.7479674796747967,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_36732_m35",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.34375,
+  "vis_space": 0.4609375
+ },
+ {
+  "id": "partnet_36732_m50",
+  "cam": "V",
+  "vf_search": 0.9685374149659864,
+  "vis_canon": 0.7060439560439561,
+  "vis_space": 0.9917582417582418
+ },
+ {
+  "id": "partnet_36732_m50",
+  "cam": "P",
+  "vf_search": 0.33572159672466734,
+  "vis_canon": 0.7193460490463215,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_36732_m50",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.6923076923076923,
+  "vis_space": 0.9038461538461539
+ },
+ {
+  "id": "partnet_37912_m20",
+  "cam": "V",
+  "vf_search": 0.9196168263223656,
+  "vis_canon": 0.6825396825396826,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_37912_m20",
+  "cam": "P",
+  "vf_search": 0.4621409921671018,
+  "vis_canon": 0.5636363636363636,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_37912_m20",
+  "cam": "O",
+  "vf_search": 0.042406876790830945,
+  "vis_canon": 0.08064516129032258,
+  "vis_space": 0.14516129032258066
+ },
+ {
+  "id": "partnet_37912_m35",
+  "cam": "V",
+  "vf_search": 0.9035947712418301,
+  "vis_canon": 0.6695652173913044,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_37912_m35",
+  "cam": "P",
+  "vf_search": 0.3985102420856611,
+  "vis_canon": 0.5982905982905983,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_37912_m35",
+  "cam": "O",
+  "vf_search": 0.026112759643916916,
+  "vis_canon": 0.1504424778761062,
+  "vis_space": 0.19469026548672566
+ },
+ {
+  "id": "partnet_37912_m50",
+  "cam": "V",
+  "vf_search": 0.8675889328063241,
+  "vis_canon": 0.7166666666666667,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_37912_m50",
+  "cam": "P",
+  "vf_search": 0.4290524290524291,
+  "vis_canon": 0.6444444444444445,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_37912_m50",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.16292134831460675,
+  "vis_space": 0.20786516853932585
+ },
+ {
+  "id": "partnet_39524_m10",
+  "cam": "V",
+  "vf_search": 0.9811066126855601,
+  "vis_canon": 0.5,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_39524_m10",
+  "cam": "P",
+  "vf_search": 0.4990942028985507,
+  "vis_canon": 0.5319148936170213,
+  "vis_space": 0.9787234042553191
+ },
+ {
+  "id": "partnet_39524_m10",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.0,
+  "vis_space": 0.0
+ },
+ {
+  "id": "partnet_39524_m20",
+  "cam": "V",
+  "vf_search": 0.9751952227836472,
+  "vis_canon": 0.7051282051282052,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_39524_m20",
+  "cam": "P",
+  "vf_search": 0.44136363636363635,
+  "vis_canon": 0.5225806451612903,
+  "vis_space": 0.9935483870967742
+ },
+ {
+  "id": "partnet_39524_m20",
+  "cam": "O",
+  "vf_search": 0.007488479262672811,
+  "vis_canon": 0.2948717948717949,
+  "vis_space": 0.42948717948717946
+ },
+ {
+  "id": "partnet_39524_m35",
+  "cam": "V",
+  "vf_search": 0.9669117647058824,
+  "vis_canon": 0.7027027027027027,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_39524_m35",
+  "cam": "P",
+  "vf_search": 0.42935528120713307,
+  "vis_canon": 0.6652892561983471,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_39524_m35",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.2755905511811024,
+  "vis_space": 0.3425196850393701
+ },
+ {
+  "id": "partnet_39524_m50",
+  "cam": "V",
+  "vf_search": 0.9616438356164384,
+  "vis_canon": 0.6997084548104956,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_39524_m50",
+  "cam": "P",
+  "vf_search": 0.41923076923076924,
+  "vis_canon": 0.6888217522658611,
+  "vis_space": 1.0
+ },
+ {
+  "id": "partnet_39524_m50",
+  "cam": "O",
+  "vf_search": 0.021499448732083794,
+  "vis_canon": 0.19830028328611898,
+  "vis_space": 0.24645892351274787
+ },
+ {
+  "id": "partnet_42251_m50",
+  "cam": "V",
+  "vf_search": 0.8054592720970537,
+  "vis_canon": 0.7611940298507462,
+  "vis_space": 0.9701492537313433
+ },
+ {
+  "id": "partnet_42251_m50",
+  "cam": "P",
+  "vf_search": 0.5072992700729927,
+  "vis_canon": 0.582089552238806,
+  "vis_space": 0.9104477611940298
+ },
+ {
+  "id": "partnet_42251_m50",
+  "cam": "O",
+  "vf_search": 0.0,
+  "vis_canon": 0.0,
+  "vis_space": 0.0
+ }
+]

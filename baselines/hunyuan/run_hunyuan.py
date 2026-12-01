@@ -14,7 +14,9 @@ def load_pipeline():
         "tencent/Hunyuan3D-2mini", subfolder="hunyuan3d-dit-v2-mini", use_safetensors=True)
 
 
-def generate(pipe, image, seed=0, steps=30):
-    """Return a trimesh.Trimesh. RGBA input: the pipeline's preprocessor uses the alpha matte directly."""
+def generate(pipe, image, seed=0, steps=30, cfg=None):
+    """Return a trimesh.Trimesh. RGBA input: the pipeline's preprocessor uses the alpha matte directly.
+    cfg: guidance_scale (pipeline default 5.0)."""
+    kw = {} if cfg is None else {"guidance_scale": cfg}
     return pipe(image=image.convert("RGBA"), num_inference_steps=steps, octree_resolution=380, num_chunks=20000,
-                generator=torch.manual_seed(seed), output_type="trimesh")[0]
+                generator=torch.manual_seed(seed), output_type="trimesh", **kw)[0]

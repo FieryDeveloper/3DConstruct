@@ -1,0 +1,8 @@
+fiveleg_b_cfg1 data/built/fiveleg_b
+fiveleg_b_cfg10 data/built/fiveleg_b
+bottle_2neck_cfg1 data/built/bottle_2neck
+bottle_2neck_cfg10 data/built/bottle_2neck
+shortleg_cfg1 data/built/shortleg
+shortleg_cfg10 data/built/shortleg
+faucet_2spout_cfg1 data/built/faucet_2spout
+faucet_2spout_cfg10 data/built/faucet_2spout

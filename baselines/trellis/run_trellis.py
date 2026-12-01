@@ -36,10 +36,13 @@ def geometry_glb(m, simplify=0.95):
     return trimesh.Trimesh(v, f, process=False)
 
 
-def generate(pipe, image, seed=0, ss_steps=None, slat_steps=None, textured=False):
-    """Return (postprocessed trimesh (textured glb if textured=True), raw trimesh.Trimesh)."""
+def generate(pipe, image, seed=0, ss_steps=None, slat_steps=None, textured=False, cfg=None):
+    """Return (postprocessed trimesh (textured glb if textured=True), raw trimesh.Trimesh).
+    cfg: classifier-free guidance strength for both stages (pipeline default 5.0)."""
     ss = {} if ss_steps is None else {"steps": ss_steps}
     sl = {} if slat_steps is None else {"steps": slat_steps}
+    if cfg is not None:
+        ss["cfg_strength"] = sl["cfg_strength"] = cfg
     out = pipe.run(image, seed=seed, formats=["mesh", "gaussian"] if textured else ["mesh"],
                    sparse_structure_sampler_params=ss, slat_sampler_params=sl)
     m = out["mesh"][0]

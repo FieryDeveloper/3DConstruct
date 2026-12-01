@@ -4,6 +4,12 @@
 
 This file is written for someone who has not read the code. The numbers behind every table are in `results/*/m6_summary_*.json`; `python scripts/results_tables.py <json>` regenerates the tables.
 
+> **Update 29 Nov: calibrated region score (v2), proposed as the headline.** Full table with CIs: [`results/region2/headline.md`](results/region2/headline.md). It scores only the edited part, on a per-object scale where a perfect copy of the edited object = 1 and of the typical object = 0. Checks: perfect copies and posed / noisy copies score ~1 and ~0 on every set; junk outputs (sphere, box, other object) score low on added parts but high on removed parts, so removal scores are reported only for outputs aligned to within 3 % of object size (`results/region2/probe_table.md`); a 2D silhouette score agrees with it (r = 0.95, `results/region2/metricB_vs_v2.md`).
+> - **Visible edits are mostly built:** Hunyuan3D-2mini 0.65 to 1.00 on added or changed parts (20 of 25 reportable sets above 0.8), TRELLIS and TripoSR lower. Hidden added parts: 0.00 to 0.24.
+> - **Visibly removed parts are left out** (0.91 to 1.00, all models).
+> - **The prior wins in plain view for:** small shortenings (TRELLIS restores about half of a 10 to 20 % shortening; Hunyuan 0.41 to 0.55 at 10 %), a second faucet spout (TripoSR 0.23, TRELLIS 0.34), a thick leg (TripoSR / TRELLIS 0.43 to 0.47).
+> - **Earlier numbers that do not hold under v2:** visibly missing table leg "38 % repaired" (v2: 0 to 7 %), table leg shortened "52 % restored" (6 to 20 %), missing lens "29 % rebuilt" (5 to 9 %). See the last table of `results/region2/headline.md`. Sections 3.x below still use whole-object PDR.
+
 ---
 
 ## 1. The question

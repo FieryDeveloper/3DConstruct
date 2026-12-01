@@ -1,0 +1,16 @@
+shortleg_cfg1 data/built/shortleg
+shortleg_cfg10 data/built/shortleg
+fiveleg_b_cfg1 data/built/fiveleg_b
+fiveleg_b_cfg10 data/built/fiveleg_b
+bottle_2neck_cfg1 data/built/bottle_2neck
+bottle_2neck_cfg10 data/built/bottle_2neck
+faucet_2spout_cfg1 data/built/faucet_2spout
+faucet_2spout_cfg10 data/built/faucet_2spout
+table_shortleg_cfg1 data/built/table_shortleg
+table_shortleg_cfg10 data/built/table_shortleg
+chair_fatleg_cfg1 data/built/chair_fatleg
+chair_fatleg_cfg10 data/built/chair_fatleg
+table_5leg_cfg1 data/built/table_5leg
+table_5leg_cfg10 data/built/table_5leg
+chair_3leg_cfg1 data/built/chair_3leg
+chair_3leg_cfg10 data/built/chair_3leg

@@ -14,8 +14,16 @@ ap.add_argument("--model", required=True, choices=["triposr", "trellis", "hunyua
 ap.add_argument("--renders", default="data/renders/pilot_chair_5leg/_flat")
 ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
 ap.add_argument("--tag", default="pilot", help="output set name: data/outputs/<model>_<tag>/")
+ap.add_argument("--cfg", type=float, default=None, help="guidance strength (TRELLIS cfg_strength / Hunyuan guidance_scale); default = pipeline's")
+ap.add_argument("--conds", nargs="+", default=None, help="only these conditions, e.g. V P")
+ap.add_argument("--ids", default=None, help="only object ids listed in this file")
 args = ap.parse_args()
 images = sorted(glob.glob(os.path.join(args.renders, "*.png")))
+if args.conds:
+    images = [p for p in images if os.path.splitext(p)[0].rsplit("_", 1)[1] in args.conds]
+if args.ids:
+    keep = set(open(args.ids).read().split())
+    images = [p for p in images if os.path.basename(p).rsplit("_", 1)[0] in keep]
 out_root = f"data/outputs/{args.model}_{args.tag}"
 
 if args.model == "triposr":
@@ -35,14 +43,14 @@ elif args.model == "trellis":
     pipe = load_pipeline()
 
     def gen(img_path, seed):
-        return generate(pipe, Image.open(img_path), seed=seed)[0]
+        return generate(pipe, Image.open(img_path), seed=seed, cfg=args.cfg)[0]
     seeds = args.seeds
 else:
     from baselines.hunyuan.run_hunyuan import generate, load_pipeline
     pipe = load_pipeline()
 
     def gen(img_path, seed):
-        return generate(pipe, Image.open(img_path), seed=seed)
+        return generate(pipe, Image.open(img_path), seed=seed, cfg=args.cfg)
     seeds = args.seeds
 
 for seed in seeds:

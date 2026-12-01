@@ -1,0 +1,7 @@
+chair_3leg_o2 data/built/chair_3leg
+table_3leg_o2 data/built/table_3leg
+onearm_o2 data/built/onearm
+onearm_b_o2 data/built/onearm_b
+shortleg_o2 data/built/shortleg
+shortleg_b_o2 data/built/shortleg_b
+table_shortleg_o2 data/built/table_shortleg
