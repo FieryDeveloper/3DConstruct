@@ -38,7 +38,7 @@ for n in 1 2 3; do
       >> logs/gen_${TAG}_trellis.log 2>&1 && break
   echo "attempt $n failed; retrying in 120 s"; sleep 120
 done
-N=$(grep -c "^trellis s" logs/gen_${TAG}_trellis.log); echo "generated $N"; tail -2 logs/gen_${TAG}_trellis.log
+N=$(grep -o "trellis s[0-9] [A-Za-z0-9_]*_[MN] (" logs/gen_${TAG}_trellis.log | wc -l); echo "generated $N (log lines; progress bars share lines, so this undercounts)"; tail -2 logs/gen_${TAG}_trellis.log
 if [ "$N" -eq 0 ] && ! grep -q "GENERATION_DONE" logs/gen_${TAG}_trellis.log; then echo "no outputs generated; not evaluating"; exit 1; fi
 echo "GEN_SECONDS=$(( $(date +%s) - START ))"
 # single-view references for the same objects and seeds (paired comparison within one tag)
