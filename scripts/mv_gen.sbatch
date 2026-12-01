@@ -1,0 +1,37 @@
+#!/bin/bash
+# Multi-view conditioning (TRELLIS run_multi_image), one existing set per array task:
+#   scripts/sbatch_here.sh -a 0-N scripts/mv_gen.sbatch configs/sets/mv_sets.txt     (lines: <set>[ <built dir>])
+# Writes data/outputs/trellis_<set>_mv/s<seed>/<oid>_{M,N}.glb  (M = V+P renders, N = V+O renders), links the
+# single-view V/O/C outputs of trellis_<set> beside them, then scores the whole <set>_mv tag (m6_eval + region v2).
+#SBATCH --job-name=cs_mv
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=96G
+#SBATCH --time=06:00:00
+#SBATCH --output=logs/mv_%A_%a.out
+set -o pipefail
+source "$SLURM_SUBMIT_DIR/env/common.sh"
+cd $CS_ROOT
+git log -1 --oneline
+read -r SET BUILT < <(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" $1)
+BUILT=${BUILT:-data/built/$SET}
+TAG=${SET}_mv
+R=data/renders/$SET/_flat
+echo "SET=$SET TAG=$TAG BUILT=$BUILT"
+START=$(date +%s)
+for n in 1 2 3; do
+  $CS_ENVS/cs-trellis/bin/python scripts/m6_generate.py --model trellis --tag $TAG --renders $R --mv M=V+P N=V+O \
+      >> logs/gen_${TAG}_trellis.log 2>&1 && break
+  echo "attempt $n failed; retrying in 120 s"; sleep 120
+done
+grep -c "^trellis s" logs/gen_${TAG}_trellis.log; tail -2 logs/gen_${TAG}_trellis.log
+echo "GEN_SECONDS=$(( $(date +%s) - START ))"
+# single-view references for the same objects and seeds (paired comparison within one tag)
+for s in data/outputs/trellis_$SET/s*; do
+  d=data/outputs/trellis_$TAG/$(basename $s); mkdir -p $d
+  for f in $s/*_[VOC].glb; do ln -sfn $(realpath $f) $d/$(basename $f); done
+done
+echo "=== EVAL ($TAG) ==="
+$CS_ENVS/cs-trellis/bin/python scripts/m6_eval.py --tag $TAG --built $BUILT --workers 16 2>&1 | tail -30
+$CS_ENVS/cs-trellis/bin/python scripts/score_region.py --tag $TAG --built $BUILT --workers 16 2>&1 | tail -5
+echo "MV_DONE $SET $(( $(date +%s) - START ))s"

@@ -40,7 +40,7 @@ LABEL = {"pilot": "pilot: procedural five-legged chairs", "partnet": "PartNet fi
          "repair_b": "GSO objects with a chunk removed, batch B"}.get(TAG, TAG)
 MODELS = ["triposr", "trellis", "hunyuan"]
 CONDS = ["V", "P", "O", "C"]
-PAT = re.compile(rf"data/outputs/([a-z]+)_{TAG}/s(\d+)/(\w+?)_([VPOC])\.glb$")
+PAT = re.compile(rf"data/outputs/([a-z]+)_{TAG}/s(\d+)/(\w+?)_([A-Z])\.glb$")
 KEYS = ["pdr", "pdr_norm", "evidence_recall@0.02", "evidence_recall@0.05", "prior_fill@0.02", "prior_fill@0.05",
         "viol_recall@0.02", "viol_recall@0.05"]
 _REFS = {}
@@ -165,9 +165,12 @@ def plot(summary, path, title, by_mag=None):
         return
     fig, axes = plt.subplots(1, len(panels), figsize=(5.2 * len(panels), 4))
     axes = np.atleast_1d(axes)
-    width = 0.2
-    names = {"V": "V (visible)", "P": "P (partial)", "O": "O (hidden)", "C": "C (prior object shown)"}
-    colors = {"V": "#2a6fdb", "P": "#8fb3ec", "O": "#d9822b", "C": "#9a9a9a"}
+    width = 0.8 / len(CONDS)
+    names = {"V": "V (visible)", "P": "P (partial)", "O": "O (hidden)", "C": "C (prior object shown)",
+             "M": "M (V+P, two views)", "N": "N (V+O, two views)"}
+    colors = {"V": "#2a6fdb", "P": "#8fb3ec", "O": "#d9822b", "C": "#9a9a9a", "M": "#1b3f7a", "N": "#7a4a1b"}
+    for c in CONDS:
+        names.setdefault(c, c), colors.setdefault(c, "#444444")
     ms = list(summary)
     for ax, (key, ttl) in zip(axes, panels):
         for j, cond in enumerate(CONDS):
@@ -176,7 +179,7 @@ def plot(summary, path, title, by_mag=None):
                 k = f"{key}/{cond}"
                 if k in summary[model] and not np.isnan(summary[model][k]["mean"]):
                     s = summary[model][k]
-                    xs.append(i + (j - 1.5) * width)
+                    xs.append(i + (j - (len(CONDS) - 1) / 2) * width)
                     ys.append(s["mean"])
                     err[0].append(max(0, s["mean"] - s["ci95"][0]))
                     err[1].append(max(0, s["ci95"][1] - s["mean"]))
@@ -215,6 +218,7 @@ def plot(summary, path, title, by_mag=None):
 
 if __name__ == "__main__":
     paths = sorted(p for p in glob.glob(f"data/outputs/*_{TAG}/s*/*.glb") if PAT.search(p))
+    CONDS += sorted({PAT.search(p).group(4) for p in paths} - set(CONDS))  # extra conditions, e.g. multi-view M/N
     print(f"evaluating {len(paths)} outputs from {BUILT}", flush=True)
     rows, clouds = [], {}
     with Pool(ARGS.workers) as pool:

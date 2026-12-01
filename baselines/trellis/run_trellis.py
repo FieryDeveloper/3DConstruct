@@ -54,6 +54,19 @@ def generate(pipe, image, seed=0, ss_steps=None, slat_steps=None, textured=False
     return glb, raw
 
 
+def generate_multi(pipe, images, seed=0, cfg=None, mode="stochastic"):
+    """Multi-image conditioning (TRELLIS run_multi_image): several views of the same object, no camera poses.
+    mode 'stochastic' picks one view's condition per denoising step; 'multidiffusion' averages the views' predictions."""
+    ss, sl = {}, {}
+    if cfg is not None:
+        ss["cfg_strength"] = sl["cfg_strength"] = cfg
+    out = pipe.run_multi_image(list(images), seed=seed, formats=["mesh"], mode=mode,
+                               sparse_structure_sampler_params=ss, slat_sampler_params=sl)
+    m = out["mesh"][0]
+    raw = trimesh.Trimesh(m.vertices.detach().cpu().numpy(), m.faces.detach().cpu().numpy(), process=False)
+    return geometry_glb(m), raw
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("images", nargs="+")

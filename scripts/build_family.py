@@ -46,6 +46,7 @@ ap.add_argument("--params", default="{}", help="JSON")
 ap.add_argument("--family", default="")
 ap.add_argument("--n", type=int, default=20)
 ap.add_argument("--exclude", default="")
+ap.add_argument("--only", default="", help="restrict to the ids in this subset file (same objects as a sibling set, e.g. a dose-response magnitude)")
 ap.add_argument("--partnet-root", default="data/raw/partnet/data_v0")
 ap.add_argument("--max-tries", type=int, default=400)
 ap.add_argument("--list-only", default=None, help="write eligible anno ids to this file and exit (for mesh extraction)")
@@ -120,7 +121,8 @@ def near_faces(mesh, other_pts, rel):
 
 
 dirs = sorted(glob.glob(os.path.join(args.partnet_root, "*")), key=lambda p: int(os.path.basename(p)))
-eligible = [d for d in dirs if os.path.basename(d) not in EXCLUDE and SELECT(d)]
+ONLY = {l.replace("partnet_", "").split("_m")[0] for l in open(args.only).read().split()} if args.only else None
+eligible = [d for d in dirs if os.path.basename(d) not in EXCLUDE and (ONLY is None or os.path.basename(d) in ONLY) and SELECT(d)]
 print(f"{args.category}/{args.selector}: {len(eligible)} eligible objects (excluded {len(EXCLUDE)})", flush=True)
 order = np.random.default_rng(zlib.crc32(args.tag.encode())).permutation(len(eligible))
 if args.list_only:

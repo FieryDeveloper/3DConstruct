@@ -17,6 +17,8 @@ ap.add_argument("--tag", default="pilot", help="output set name: data/outputs/<m
 ap.add_argument("--cfg", type=float, default=None, help="guidance strength (TRELLIS cfg_strength / Hunyuan guidance_scale); default = pipeline's")
 ap.add_argument("--conds", nargs="+", default=None, help="only these conditions, e.g. V P")
 ap.add_argument("--ids", default=None, help="only object ids listed in this file")
+ap.add_argument("--mv", nargs="+", default=None, help='multi-view conditions (TRELLIS only), e.g. "M=V+P" "N=V+O": output <oid>_M.glb from the V and P renders')
+ap.add_argument("--mv-mode", default="stochastic", choices=["stochastic", "multidiffusion"])
 args = ap.parse_args()
 images = sorted(glob.glob(os.path.join(args.renders, "*.png")))
 if args.conds:
@@ -44,6 +46,10 @@ elif args.model == "trellis":
 
     def gen(img_path, seed):
         return generate(pipe, Image.open(img_path), seed=seed, cfg=args.cfg)[0]
+
+    def gen_multi(paths, seed):
+        from baselines.trellis.run_trellis import generate_multi
+        return generate_multi(pipe, [Image.open(p) for p in paths], seed=seed, cfg=args.cfg, mode=args.mv_mode)[0]
     seeds = args.seeds
 else:
     from baselines.hunyuan.run_hunyuan import generate, load_pipeline
@@ -52,6 +58,26 @@ else:
     def gen(img_path, seed):
         return generate(pipe, Image.open(img_path), seed=seed, cfg=args.cfg)
     seeds = args.seeds
+
+if args.mv:
+    # multi-view: one output per object and combo, from the renders of the listed single-view conditions
+    assert args.model == "trellis", "--mv is implemented for TRELLIS (run_multi_image) only"
+    combos = [(c.split("=")[0], c.split("=")[1].split("+")) for c in args.mv]
+    oids = sorted({os.path.basename(p).rsplit("_", 1)[0] for p in images})
+    for seed in seeds:
+        d = os.path.join(out_root, f"s{seed}")
+        os.makedirs(d, exist_ok=True)
+        for oid in oids:
+            for letter, conds in combos:
+                paths = [os.path.join(args.renders, f"{oid}_{c}.png") for c in conds]
+                out = os.path.join(d, f"{oid}_{letter}.glb")
+                if os.path.exists(out) or not all(os.path.exists(p) for p in paths):
+                    continue
+                t = time.time()
+                gen_multi(paths, seed).export(out)
+                print(f"{args.model} s{seed} {oid}_{letter} ({'+'.join(conds)}): {time.time() - t:.1f}s", flush=True)
+    print("GENERATION_DONE", args.model, "mv")
+    sys.exit(0)
 
 for seed in seeds:
     d = os.path.join(out_root, f"s{seed}")

@@ -48,7 +48,7 @@ ap.add_argument("--limit", type=int, default=None, help="score only the first N 
 ap.add_argument("--sil", action="store_true", help="also Metric B (silhouette@2d); outputs region2sil_*")
 ARGS = ap.parse_args()
 BUILT = ARGS.built or f"data/built/{ARGS.tag}"
-PAT = re.compile(rf"data/outputs/([a-z]+)_{ARGS.tag}/s(\d+)/(\w+?)_([VPOC])\.glb$")
+PAT = re.compile(rf"data/outputs/([a-z]+)_{ARGS.tag}/s(\d+)/(\w+?)_([A-Z])\.glb$")
 _REF = {}
 
 
@@ -207,6 +207,7 @@ if __name__ == "__main__":
     if ARGS.limit:
         paths = paths[:ARGS.limit]
     items = [(p, *PAT.search(p).groups()) for p in paths]
+    CONDS += sorted({it[4] for it in items} - set(CONDS))  # extra conditions, e.g. multi-view M/N
     oids = sorted({it[3] for it in items})
     items += [(i, m, 0, o, "-") for o in oids for i, m in ((0, "copy_cf"), (1, "copy_canon"))]
     print(f"{ARGS.tag}: {len(paths)} meshes, {len(oids)} objects", flush=True)
