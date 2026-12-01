@@ -9,10 +9,22 @@
 #SBATCH --mem=96G
 #SBATCH --time=06:00:00
 #SBATCH --output=logs/mv_%A_%a.out
+#SBATCH --requeue
 set -o pipefail
 source "$SLURM_SUBMIT_DIR/env/common.sh"
+# shared nodes sometimes hand out a GPU that a stray process still occupies (1 Dec: 77 GB used at start -> OOM at
+# model load): requeue the job on another node instead of failing
+gpu_check() {
+  local used; used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | sort -n | tail -1)
+  if [ -n "$used" ] && [ "$used" -gt 20000 ]; then
+    echo "GPU already has ${used} MiB in use on $(hostname -s); requeueing elsewhere"
+    scontrol update JobId=$SLURM_JOB_ID ExcNodeList=$(hostname -s) 2>/dev/null
+    scontrol requeue $SLURM_JOB_ID; sleep 30; exit 0
+  fi
+}
 cd $CS_ROOT
 git log -1 --oneline
+gpu_check
 read -r SET BUILT < <(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" $1)
 BUILT=${BUILT:-data/built/$SET}
 TAG=${SET}_mv
@@ -24,7 +36,8 @@ for n in 1 2 3; do
       >> logs/gen_${TAG}_trellis.log 2>&1 && break
   echo "attempt $n failed; retrying in 120 s"; sleep 120
 done
-grep -c "^trellis s" logs/gen_${TAG}_trellis.log; tail -2 logs/gen_${TAG}_trellis.log
+N=$(grep -c "^trellis s" logs/gen_${TAG}_trellis.log); echo "generated $N"; tail -2 logs/gen_${TAG}_trellis.log
+if [ "$N" -eq 0 ] && ! grep -q "GENERATION_DONE" logs/gen_${TAG}_trellis.log; then echo "no outputs generated; not evaluating"; exit 1; fi
 echo "GEN_SECONDS=$(( $(date +%s) - START ))"
 # single-view references for the same objects and seeds (paired comparison within one tag)
 for s in data/outputs/trellis_$SET/s*; do

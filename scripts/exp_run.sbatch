@@ -8,12 +8,24 @@
 #SBATCH --mem=128G
 #SBATCH --time=10:00:00
 #SBATCH --output=logs/exp_%j.out
+#SBATCH --requeue
 set -eo pipefail
 TAG=$1
 BUILD=$2
 RESUME=${3:-}
 source "$SLURM_SUBMIT_DIR/env/common.sh"  # submit from the repo root (scripts/sbatch_here.sh)
+# shared nodes sometimes hand out a GPU that a stray process still occupies (1 Dec: 77 GB used at start -> OOM at
+# model load): requeue the job on another node instead of failing
+gpu_check() {
+  local used; used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | sort -n | tail -1)
+  if [ -n "$used" ] && [ "$used" -gt 20000 ]; then
+    echo "GPU already has ${used} MiB in use on $(hostname -s); requeueing elsewhere"
+    scontrol update JobId=$SLURM_JOB_ID ExcNodeList=$(hostname -s) 2>/dev/null
+    scontrol requeue $SLURM_JOB_ID; sleep 30; exit 0
+  fi
+}
 cd $CS_ROOT
+gpu_check
 if [ -f /common/guam/cs_stage/local.bundle ]; then
   git fetch -q /common/guam/cs_stage/local.bundle main:refs/remotes/local/main
   git merge -q --ff-only refs/remotes/local/main
