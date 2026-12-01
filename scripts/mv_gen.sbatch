@@ -15,11 +15,13 @@ source "$SLURM_SUBMIT_DIR/env/common.sh"
 # shared nodes sometimes hand out a GPU that a stray process still occupies (1 Dec: 77 GB used at start -> OOM at
 # model load): requeue the job on another node instead of failing
 gpu_check() {
-  local used; used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | sort -n | tail -1)
-  if [ -n "$used" ] && [ "$used" -gt 20000 ]; then
-    echo "GPU already has ${used} MiB in use on $(hostname -s); requeueing elsewhere"
-    scontrol update JobId=$SLURM_JOB_ID ExcNodeList=$(hostname -s) 2>/dev/null
-    scontrol requeue $SLURM_JOB_ID; sleep 30; exit 0
+  local used; used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | sort -n | tail -1 || true)
+  echo "GPU memory in use at start: ${used:-unknown} MiB on $(hostname -s)"
+  if [ -n "$used" ] && [ "$used" -gt 20000 ] 2>/dev/null; then
+    echo "GPU already occupied; requeueing elsewhere"
+    scontrol update JobId=$SLURM_JOB_ID ExcNodeList=$(hostname -s) 2>/dev/null || true
+    scontrol requeue $SLURM_JOB_ID || exit 1
+    sleep 30; exit 0
   fi
 }
 cd $CS_ROOT
