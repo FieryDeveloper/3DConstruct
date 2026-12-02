@@ -43,6 +43,17 @@ Models build what they see when the unusual part is salient, fall back on the ty
 
 ![dose-response](results/shortleg/m6_shortleg_dose.png)
 
+## Update 2 Dec 2026: two input views, and dose-response on four more axes
+
+Two more experiments on the same objects, 29 GPU jobs, zero scoring errors. Full write-up with every storage path: [results/wave4/README.md](results/wave4/README.md); sections 3.10 and 3.11 of [RESULTS.md](RESULTS.md). Scores below are the calibrated region score v2 (1 = built the edit as shown, 0 = typical part).
+
+- **Two views settle what the hidden-view result means.** TRELLIS given the edit view *and* the far side builds the edit in 15 of 15 sets (N − O = +0.36; three-legged chairs 0.97 against 0.36 hidden). The fallback to the typical object under O is prior use in the absence of evidence, not a limit of one-image conditioning. A second confirming view changes nothing on average (M − V = +0.02), so the single-view numbers are a fair measure of the prior. Exception that proves it: the two-handled mug, whose V camera hides the original handle, goes 0.26 to 0.63 with two views. And a new failure mode: two views of a two-necked bottle become two or three ordinary bottles (0.70 to 0.55).
+- **Small deviations are not "corrected" on four more axes.** A leg 60 % thicker, a back 15 % taller, a back tilted 10° and a neck 0.2 widths off-centre are kept at the weakest magnitude the metric resolves (Hunyuan 0.75 to 0.92, TRELLIS 0.70 to 0.86). Only the shortened leg, which makes a chair that cannot stand, is partly restored at small doses. The prior repairs what looks broken and leaves style alone.
+- **Metric floor measured:** below about a 1.6× local change the region score cannot be calibrated (0 of 20 chairs at 1.3× leg thickness); only whole-object PDR remains there.
+
+![two-view conditioning](results/mv/mv.png)
+![dose-response on four axes](results/dose/dose.png)
+
 ## Repository layout
 
 ```
