@@ -74,7 +74,7 @@ if curves:
         for m in MODELS:
             for c, ls in (("V", "-"), ("O", "--")):
                 pts = sorted(curves.get((fam, m, c), []))
-                if len(pts) < 2:
+                if not pts:  # a single magnitude is still shown as a point
                     continue
                 x, y, lo, hi, _ = zip(*pts)
                 ax.errorbar(x, y, yerr=[np.subtract(y, lo), np.subtract(hi, y)], ls=ls, marker="o", capsize=2, color=COLORS[m], label=f"{m} {c}")

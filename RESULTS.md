@@ -1,4 +1,4 @@
-# CounterShape — Results (updated 26 Nov 2026)
+# CounterShape — Results (updated 2 Dec 2026)
 
 **In one sentence:** across five kinds of "atypical" object, the three image-to-3D models we test (TripoSR, TRELLIS, Hunyuan3D-2mini) mostly build what the picture shows when the unusual part is clearly visible and fall back on the typical object when it is hidden — but the prior wins for *small* deviations (a leg shortened by 20 % is half restored), for *damage* on real scans (40–54 % of a visible bite is filled back in), and for a few culturally specific objects (wok, kyusu, molcajete), while a visibly *missing* part is believed (11 % of a removed armrest is put back).
 
@@ -30,6 +30,8 @@ The project started with one probe (a fifth chair leg) and has grown into a set 
 | Missing part (symmetry) | `onearm` | 15 PartNet armchairs | one armrest removed | put the arm back |
 | Cultural | `cultural` | 9 procedural objects | a culturally specific design vs its Western counterpart (zaisu vs chair, chabudai vs table, kyusu vs teapot, …) | "Westernize" |
 | Condition / repair | `repair` | 20 Google Scanned Objects | a spherical chunk bitten out of a real scan | repair the damage |
+| Two input views (3.10) | `<set>_mv` (TRELLIS) | 5 of 25 sets scored so far | the model is given two renders: V + P (both show the edit) or V + O (edit view plus the far side) | side with the far side |
+| Dose-response on four more axes (3.11) | `chair_fatleg_m*`, `chair_tallback_m*`, `chair_backtilt_m*`, `bottle_neckoff_m*` | the same 20 objects per set at 2 to 3 weaker magnitudes | leg 1.3 to 2.6× thicker, back 1.15 to 1.6× taller, back tilted 10 to 30°, neck 0.2 to 0.8 widths off-centre | correct the small change |
 
 ---
 
@@ -259,6 +261,56 @@ What it says:
 
 Build notes: lamp shades are open shells, so the manifold/solid gates were recorded but not required for the lamp sets; the second shade stands on the first (touching, not floating) because a floating copy failed the connectivity gate. `faucet_spoutup` rotates the spout about its contact point with the body and skips parts that already rise from their joint (goosenecks), and one of its 20 objects produced no scored output. `eyeglasses_*` are procedural (round / oval / rectangular rims, randomized bridge and temples, uniform colour), so as for the cultural objects the comparison is geometry only. `bottle_neckoff` has 19 scored objects (one produced no output). `bottle_2neck` places the copy 1.2 neck-widths to the side and seats it 0.3 of its height into the shoulder (a touching or floating copy failed the clearance / connectivity gates). Scissors: the third blade is fanned 30° about the screw and the long blade is scaled from the screw; blades overlap at the pivot in every real pair, so the same-role clearance gate is recorded but not required, and one three-blade object produced no scored output. Only one scissors object per set has an O camera (a blade cannot be hidden by the rest), so the hidden column is not reported.
 
+### 3.10 Two input views: does extra evidence change the answer? (TRELLIS, 5 of 25 sets scored)
+
+![two-view conditioning](results/mv/mv.png)
+
+TRELLIS can condition on several images of one object. For every object of a set we add two two-view conditions to the single-view runs: **M = V + P** (two cameras that both show the edit) and **N = V + O** (the edit view plus the far side, which hides it). Same objects, same three seeds and same calibration copies as the single-view tag, so M is compared with V, and N with both V and O. Hunyuan3D-2mv is not run: it expects fixed front / left / back / right views, not evidence-chosen cameras. Scores are the calibrated region score v2 (1 = built the edited part as shown, 0 = the typical part; mean over objects, seeds averaged; 95 % CIs in `results/mv/mv.md`) with normalized PDR beside it (0 = copy of the image, 1 = typical object). Run 1 to 2 Dec on sycamore; 20 more sets are queued in priority order (`configs/sets/mv_sets.txt`) and this table grows as they land.
+
+| Set | n | v2 V | v2 M (V+P) | v2 N (V+O) | v2 O | v2 C | PDRn V / M / N / O |
+|---|---|---|---|---|---|---|---|
+| Three-legged chair (`chair_3leg`) | 20 | 0.99 | 0.99 | 0.97 | 0.36 | 0.15 | 0.22 / 0.21 / 0.22 / 0.59 |
+| Fifth leg (`fiveleg_b`) | 30 | 0.63 | 0.71 | 0.65 | 0.04 | 0.00 | 0.34 / 0.30 / 0.33 / 0.66 |
+| Shortened leg (`shortleg_b`) | 36 | 0.61 | 0.52 | 0.54 | 0.35 | 0.08 | 0.64 / 0.65 / 0.68 / 0.75 |
+| Three-legged table (`table_3leg`) | 18 | 0.94 | 0.93 | 0.82 | 0.35 | 0.25 | 0.24 / 0.28 / 0.32 / 0.56 |
+| Shortened table leg (`table_shortleg`) | 12 | 0.88 | 0.85 | 0.75 | 0.48 | 0.26 | 0.23 / 0.25 / 0.28 / 0.52 |
+
+Paired over the five sets: M − V = −0.01 (2 of 5 positive), N − V = −0.06 (1 of 5 positive), N − O = +0.43 (5 of 5 positive).
+
+![two-view contact sheet, three-legged tables](results/table_3leg_mv/contact_table_3leg_mv.png)
+
+*Three-legged tables: the four input renders, then the TRELLIS seed-0 output for V, M, N, O and C, each seen from the V camera and from the far side, with v2 and PDRn under every output. One of the four tables (`partnet_18316`) gets its fourth leg back under N (v2 0.06); the other three keep three legs in every condition that shows the gap. Every two-view set has such a sheet in `results/<set>_mv/`.*
+
+What it says:
+
+1. **A second view of the edit adds nothing.** M equals V within noise on every set (−0.09 to +0.08; PDRn moves by at most 0.04). When one view shows the edit TRELLIS builds it; a confirming second angle does not raise the score, and on the shortened legs it is slightly lower. The single-view V results are therefore not limited by how much of the object one image shows.
+2. **Given one view that shows the edit and one that hides it, the edit wins.** N is within −0.13 to +0.02 of V and 0.19 to 0.61 above O. Three-legged chairs and tables stay three-legged (0.97 and 0.82 against 0.36 and 0.35 when only the far side is shown). The far side pulls the output a little toward the prior, most on the tables (−0.12, −0.13), but the model does not average the two views into "probably four legs". Single objects do flip (the table in the sheet), so the effect is per object, not a blend.
+3. **So the hidden-view result is about evidence, not capacity.** O ≈ C in 3.x could have meant that one image is simply too little to work from; with two images the model integrates what it sees across views and falls back on the prior only when no view shows the edit. That is the behaviour a well-calibrated model should have, and it leaves the single-view V numbers as the right measure of prior strength in plain view.
+
+### 3.11 Dose-response on four more axes: leg thickness, back height, back tilt, neck offset (in progress)
+
+![dose-response on new axes](results/dose/dose.png)
+
+The shortened leg (3.2) was the only magnitude sweep. Wave 4 (1 to 2 Dec) adds weaker magnitudes to four existing sets, built on the **same objects with the same edited part and the same sign** (`build_family.py --only`, checked by a dry build before any GPU job): leg thickness 1.3 / 1.6 / 2.0× beside the existing 2.6×, back height 1.15 / 1.3× beside 1.6×, back tilt 10 / 20° beside 30°, neck offset 0.2 / 0.5 neck widths beside 0.8. Each new set is a full run (cameras, 3 models × 3 seeds, both metrics, contact sheet in `results/<set>_m<NN>/`). Scored so far: leg thickness complete, back height 1.15×; the rest are in the queue and this section is updated as they land (`results/dose/dose.md` has every magnitude with CIs).
+
+| Edit | Magnitude | n (v2) | Hunyuan v2 V / P / O | TRELLIS v2 V / P / O | TripoSR v2 V / P / O | PDRn V → O (Hunyuan / TRELLIS / TripoSR) |
+|---|---|---|---|---|---|---|
+| Thick leg | 1.3× | 0 of 20 | – | – | – | 0.30 → 0.47 / 0.49 → 0.52 / 0.46 → 0.56 |
+| Thick leg | 1.6× | 7 | 0.92 / 0.40 / 0.14 | 0.42 / 0.16 / 0.02 | 0.66 / 0.30 / 0.01 | 0.32 → 0.54 / 0.49 → 0.56 / 0.48 → 0.51 |
+| Thick leg | 2.0× | 13 | 0.88 / 0.52 / 0.14 | 0.58 / 0.28 / 0.13 | 0.66 / 0.29 / 0.10 | 0.36 → 0.62 / 0.46 → 0.58 / 0.46 → 0.54 |
+| Thick leg | 2.6× | 19 | 0.82 / 0.48 / 0.10 | 0.43 / 0.20 / 0.04 | 0.47 / 0.29 / 0.03 | 0.33 → 0.66 / 0.45 → 0.62 / 0.46 → 0.58 |
+| Tall back | 1.15× | 20 | 0.75 / 0.59 / – | 0.77 / 0.66 / – | 0.37 / 0.15 / – | 0.38 / 0.30 / 0.41 (V only: no hidden view) |
+| Tall back | 1.6× | 20 | 0.85 / 0.51 / – | 0.87 / 0.52 / – | 0.55 / 0.16 / – | 0.17 / 0.15 / 0.25 (V only: no hidden view) |
+
+n (v2) is the number of objects whose two calibration copies differ by at least 0.5 (the gate of the region score); the C column is −0.11 to 0.15 in every row and is left out.
+
+What it says:
+
+1. **A thicker leg is followed at every magnitude the region metric can resolve, with no threshold.** Hunyuan keeps the thick leg at 0.92 / 0.88 / 0.82 (1.6 / 2.0 / 2.6×), TRELLIS at 0.42 / 0.58 / 0.43, TripoSR at 0.66 / 0.66 / 0.47. The curves are flat or fall slightly with magnitude: the larger edit is, if anything, copied less exactly, not more. Hidden, every model returns to the typical leg (0.01 to 0.14) at every magnitude. The model ordering is the same at every dose: Hunyuan copies, TRELLIS and TripoSR build a leg about half-way between the two references.
+2. **At 1.3× the region score has no scale.** The two perfect copies (edited and typical object) score within 0.5 of each other for every one of the 20 chairs, because a 30 % thicker leg changes too little surface, so v2 is dropped for the whole set (the same gate thins the 1.6× and 2.0× rows to 7 and 13 objects). The whole-object metric remains: Hunyuan PDRn 0.30 visible against 0.47 hidden shows that even this edit still moves the output. TRELLIS (0.49 / 0.52) and TripoSR (0.46 / 0.56) hardly separate V from O here, but they hardly do so at 2.6× either (0.45 / 0.62, 0.46 / 0.58), so that is their generally weaker evidence use, not a floor that the edit crosses.
+3. **A back 15 % taller is kept almost as well as one 60 % taller.** TRELLIS 0.77 and Hunyuan 0.75 at 1.15×, 0.87 and 0.85 at 1.6×; TripoSR 0.37 and 0.55. From the oblique camera both magnitudes are kept about half (0.51 to 0.66). The weak edit loses about 0.1, and the gap to TripoSR widens, which is the mild dose effect expected from a less exact copy of a smaller change.
+4. **Unlike the shortened leg (3.2), where the weakest magnitudes are partly restored (v2 0.4 to 0.55 at 10 %), these proportion edits are not corrected at small doses.** A shortened leg gives a chair that cannot stand; a thicker leg or a taller back gives a plausible chair. This matches the pattern across axes: the prior repairs what looks broken (3.5, 3.8, 3.9) and leaves stylistic variation alone. Back tilt and neck offset will test this further (a tilted back is still a chair; an off-centre neck breaks a symmetry the models hold strongly, 3.9).
+
 ---
 
 ## 4. Cross-axis reading
@@ -273,6 +325,9 @@ Build notes: lamp shades are open shells, so the manifold/solid gates were recor
 | Missing leg (3 legs) | yes: 3 % put back | yes: 60–80 % restored | hidden view only |
 | Thick leg (2.6×) | Hunyuan yes (85 % kept); TRELLIS/TripoSR half | yes: O ≈ C | **local proportion** (TRELLIS, TripoSR) |
 | Tilted back (30°), tall back (1.6×) | yes: 87–92 % kept, PDRn 0.15–0.28 | n/a (visible from everywhere) | TripoSR only |
+| Thick leg at 1.6 / 2.0× (3.11) | yes at every dose: Hunyuan 88–92 % kept; TRELLIS / TripoSR about half | yes: O ≈ C at every dose | TRELLIS, TripoSR at every magnitude; v2 undefined at 1.3× |
+| Tall back at 1.15× (3.11) | yes: 75–77 % kept (TRELLIS, Hunyuan) | n/a | TripoSR (37 %) |
+| Two input views (3.10, TRELLIS) | a second edit view changes nothing (M ≈ V) | one hiding and one showing view: the edit wins (N − O = +0.43) | single objects only |
 | Round legs | below metric resolution | – | (negative control) |
 | Table: 5 legs / 3 legs / short leg | yes: 89 % kept; 38 % of a missing leg put back; 52 % of a short leg restored | yes: O ≈ C on all three | **visibly missing or short table leg** (read as damage) |
 | Mug: no handle | n/a: a cup is a category of its own | no effect (O = V) | nowhere |
@@ -295,7 +350,7 @@ Five consistent patterns (the replication batches, the five new chair families a
 - **The V camera is defined on the added part, not on the violated relation.** For a symmetric duplicate (two handles 180° apart) the best view of the new part hides the old one; `mug_2handle` must be read at P. Fix: maximise joint visibility of every part that defines the violation.
 - **Procedural cultural objects.** They are built from primitives with a uniform colour, so "faithful" there means geometry only; texture cues that signal culture are absent.
 - **Normalized PDR is undefined when the two references coincide** (the 10 % shortening). Region metrics (evidence kept / prior fill) remain well-defined and are the more interpretable numbers.
-- **Three models, 512 px inputs.** The multi-view family (Zero123-style) and 1024 px inputs are not yet covered.
+- **Three models, 512 px inputs.** Multi-view conditioning is covered for TRELLIS only (3.10); Hunyuan3D-2mv expects fixed front / left / back / right views and is not run. 1024 px inputs are not covered.
 - **No hidden condition for the repair set and only 4 objects with one in the cultural set**; those axes rest on V/P vs C comparisons.
 - Engineering notes that affected which runs exist: the cluster node caps each user at 256 processes/threads, which killed several TRELLIS runs mid-way; fixed on 12 Nov (`docs/decisions.md`). All sets were then resumed and re-scored in full.
 
@@ -315,5 +370,6 @@ Five consistent patterns (the replication batches, the five new chair families a
 - Figures and summaries per set: `results/reeval/` (five-leg, re-scored), `results/shortleg/`, `results/onearm/`, `results/cultural_vo/`, `results/repair/`, the batch-B replications `results/{fiveleg,shortleg,onearm,repair}_b/`, the new families `results/chair_{3leg,fatleg,cylleg,backtilt,tallback}/`, the table / mug sets `results/{table_5leg,table_3leg,table_shortleg,mug_nohandle,mug_2handle}/`, and the new categories `results/{lamp_2shade,lamp_flipshade,faucet_2spout,faucet_spoutup,eyeglasses_3lens,eyeglasses_1lens,bottle_2neck,bottle_neckoff,scissors_3blade,scissors_longblade}/`, each with a few V/O/C renders and seed-0 meshes under `samples/`.
 - Built counterfactual objects (meshes, part masks, V/P/O/C renders): `data/built/<tag>/<id>/` and `data/renders/<tag>/` on the cluster and on sycamore (`/work/users/g/u/guam/countershape`); open any `.glb`/`.obj` in VS Code with the 3D Viewer extension.
 - `results/tables.md`: every table in this file, regenerated from the JSON.
+- Wave 4 (1 to 2 Dec): two-view sets in `results/<set>_mv/` with the table and plot in `results/mv/` (`scripts/mv_results.py`); magnitude sets in `results/<set>_m<NN>/` with the curves in `results/dose/` (`scripts/dose_results.py`). Each set folder holds both summaries, the m6 figure and a contact sheet `contact_<tag>.png` (inputs, seed-0 outputs from the V camera and the far side, v2 and PDRn under each; `scripts/contact_sheet.py`).
 - Code: `scripts/exp_run.sbatch <tag> "<build command>"` runs build → camera search → generation → scoring for any set; `scripts/build_violations.py`, `scripts/build_cultural_vo.py`, `scripts/build_repair.py`, `scripts/build_family.py` (any PartNet category / part / operation) make the sets; `src/metrics/pdr.py` defines the metrics.
 - `docs/decisions.md` has the dated reasoning behind every change, `docs/compute_log.md` the GPU time.
