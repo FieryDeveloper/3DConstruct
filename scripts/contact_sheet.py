@@ -26,7 +26,7 @@ ap.add_argument("--tag", required=True)
 ap.add_argument("--built", default=None)
 ap.add_argument("--renders", default=None, help="default data/renders/<tag or base set> (the set the inputs came from)")
 ap.add_argument("--n", type=int, default=4)
-ap.add_argument("--models", nargs="+", default=["triposr", "trellis", "hunyuan"])
+ap.add_argument("--models", nargs="+", default=["trellis", "hunyuan"], help="TripoSR is left out: its output frame renders tumbled")
 ap.add_argument("--res", type=int, default=256)
 ap.add_argument("--out", default=None)
 A = ap.parse_args()
@@ -34,7 +34,8 @@ TAG = A.tag
 BASE = TAG[:-3] if TAG.endswith("_mv") else TAG
 BUILT = A.built or f"data/built/{BASE}"
 RENDERS = A.renders or f"data/renders/{BASE}"
-IDS = open(f"configs/subsets/{BASE}.txt").read().split()[: A.n]
+_all = open(f"configs/subsets/{BASE}.txt").read().split()
+IDS = _all[:: max(1, len(_all) // A.n)][: A.n]  # spread over the set (dose sets list one chair x 4 magnitudes in a row)
 OUT = A.out or f"docs/contact_{TAG}.png"
 TMP = f"data/outputs/_contact_{TAG}"
 INPUT_CONDS = ["V", "P", "O", "C"]

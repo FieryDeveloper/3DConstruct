@@ -17,7 +17,7 @@ if [[ "$1" == @* ]]; then
   SET=$(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" "${1#@}" | awk '{print $1}')
   TAG=${SET}_mv; BUILT=data/built/$SET; MODELS="trellis"
 else
-  TAG=$1; BUILT=${2:-data/built/$TAG}; MODELS="triposr trellis hunyuan"
+  TAG=$1; BUILT=${2:-data/built/$TAG}; MODELS="trellis hunyuan"
 fi
 echo "TAG=$TAG BUILT=$BUILT"
 if [ ! -s configs/subsets/${TAG%_mv}.txt ]; then echo "no subset for $TAG"; exit 1; fi
