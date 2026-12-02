@@ -2,7 +2,7 @@
 # Pull one scored set from the sycamore mirror into results/<tag>/ (summaries, rows, figures, contact sheet, camera table).
 #   scripts/pull_set.sh <tag> [<tag> ...]        e.g. scripts/pull_set.sh shortleg_b_mv chair_fatleg_m13
 # Run from the local repo root. Large per-mesh outputs stay on the cluster. The transfer lists only files that exist
-# and retries, because back-to-back ssh connections to the login node sometimes drop.
+# and retries. Do not add 2>/dev/null to the ssh step: under Git Bash that makes it return non-zero and every retry fails.
 set -o pipefail
 REMOTE=syc; ROOT=/work/users/g/u/guam/countershape
 for TAG in "$@"; do
@@ -12,17 +12,17 @@ for TAG in "$@"; do
         data/renders/$TAG/_camera_table.json"
   OK=0
   for attempt in 1 2 3; do
-    ssh -o BatchMode=yes $REMOTE "cd $ROOT && ls $WANT 2>/dev/null | tar chzf - -T -" 2>/dev/null > "$TMPDIR/pull_$TAG.tgz" \
-      && [ -s "$TMPDIR/pull_$TAG.tgz" ] && tar xzf "$TMPDIR/pull_$TAG.tgz" -C "$TMPDIR" 2>/dev/null && OK=1 && break
+    ssh -o BatchMode=yes $REMOTE "cd $ROOT && ls $WANT | tar chzf - -T -" 2> >(grep -v -e "^|" -e "cannot access" >&2) > "$TMPDIR/pull_$TAG.tgz" \
+      && [ -s "$TMPDIR/pull_$TAG.tgz" ] && tar xzf "$TMPDIR/pull_$TAG.tgz" -C "$TMPDIR" && OK=1 && break
     echo "$TAG: transfer attempt $attempt failed; retrying in 5 s"; sleep 5
   done
   rm -f "$TMPDIR/pull_$TAG.tgz"
   if [ $OK -eq 0 ]; then echo "$TAG: transfer failed"; continue; fi
   S=$TMPDIR/data/outputs; D=$TMPDIR/docs
-  cp -f $S/m6_summary_$TAG.json results/$TAG/ 2>/dev/null || echo "$TAG: no m6 summary yet"
-  cp -f $S/m6_rows_$TAG.json results/rows/ 2>/dev/null
-  cp -f $S/region2_summary_$TAG.json results/region2/ 2>/dev/null || echo "$TAG: no region2 summary yet"
-  cp -f $S/region2_rows_$TAG.json results/rows/ 2>/dev/null
+  [ -f $S/m6_summary_$TAG.json ] && cp -f $S/m6_summary_$TAG.json results/$TAG/ || echo "$TAG: no m6 summary yet"
+  [ -f $S/m6_rows_$TAG.json ] && cp -f $S/m6_rows_$TAG.json results/rows/
+  [ -f $S/region2_summary_$TAG.json ] && cp -f $S/region2_summary_$TAG.json results/region2/ || echo "$TAG: no region2 summary yet"
+  [ -f $S/region2_rows_$TAG.json ] && cp -f $S/region2_rows_$TAG.json results/rows/
   for f in $D/m6_$TAG.png $D/contact_$TAG.png $D/m5_V_vs_O_$TAG.png $TMPDIR/data/renders/$TAG/_camera_table.json; do
     [ -f "$f" ] && cp -f "$f" results/$TAG/
   done
