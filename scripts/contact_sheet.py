@@ -38,7 +38,7 @@ _all = open(f"configs/subsets/{BASE}.txt").read().split()
 IDS = _all[:: max(1, len(_all) // A.n)][: A.n]  # spread over the set (dose sets list one chair x 4 magnitudes in a row)
 OUT = A.out or f"docs/contact_{TAG}.png"
 TMP = f"data/outputs/_contact_{TAG}"
-INPUT_CONDS = ["V", "P", "O", "C"]
+INPUT_CONDS = [c for c in ["V", "P", "O", "C"] if any(os.path.exists(os.path.join(RENDERS, "_flat", f"{i}_{c}.png")) for i in _all)]  # sets without an O view (scaled parts) skip that column
 OUT_CONDS = ["V", "M", "P", "N", "O", "C"]  # shown in this order where outputs exist
 
 
