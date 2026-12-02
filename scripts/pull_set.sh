@@ -5,7 +5,7 @@
 # and retries, and stages through mktemp -d (TMPDIR was empty in some runs, which broke the transfer). Do not add 2>/dev/null to the ssh step: under Git Bash that makes it return non-zero and every retry fails.
 set -o pipefail
 REMOTE=syc; ROOT=/work/users/g/u/guam/countershape
-WORK=$(mktemp -d)   # not $WORK: it is not always exported to this script
+WORK=$(mktemp -d)   # not $TMPDIR: it is not always exported to this script
 for TAG in "$@"; do
   mkdir -p results/$TAG results/rows results/region2
   WANT="data/outputs/m6_summary_$TAG.json data/outputs/m6_rows_$TAG.json data/outputs/region2_summary_$TAG.json \
